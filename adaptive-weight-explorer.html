@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive Weight Explorer | Robotics Imbalance Studio</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6e45e2;
+            --secondary: #88d3ce;
+            --accent: #ff7e5f;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --info: #1e90ff;
+            
+            /* New variables from reference code */
+            --color-primary: #4a00e0;
+            --color-primary-light: #8e2de2;
+            --color-secondary: #ff416c;
+            --color-accent: #ff4b2b;
+            --color-accent2: #21d4fd;
+            --color-accent3: #b721ff;
+            --color-accent4: #08aeea;
+            --color-accent5: #2af598;
+            --background-dark: #0f0c29;
+            --background-light: #1a1a3a;
+            --text-light: #f8f9fa;
+            --text-lighter: #d1d1ff;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            --card-shadow-hover: 0 20px 40px rgba(74, 0, 224, 0.5);
+            --transition-base: all 0.4s cubic-bezier(0.39, 0.575, 0.565, 1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* Quantum Particle Background */
+        .quantum-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: linear-gradient(316deg, 
+                var(--color-primary), 
+                var(--color-secondary), 
+                var(--color-accent), 
+                var(--color-accent2),
+                var(--color-accent3),
+                var(--color-accent4),
+                var(--color-primary-light));
+            background-size: 400% 400%;
+            animation: gradientMove 30s ease infinite;
+            opacity: 0.15;
+            filter: blur(100px);
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* KNN Wave Animation */
+        .knn-waves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            opacity: 0.3;
+        }
+
+        .knn-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+            background-size: 50% 100%;
+            animation: waveMove 25s linear infinite;
+        }
+
+        .knn-wave:nth-child(2) {
+            animation-delay: -5s;
+            animation-duration: 30s;
+            opacity: 0.5;
+            background-size: 40% 80%;
+            bottom: 10%;
+        }
+
+        .knn-wave:nth-child(3) {
+            animation-delay: -2s;
+            animation-duration: 35s;
+            opacity: 0.2;
+            background-size: 60% 120%;
+            bottom: -15%;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Floating Neighbor Dots */
+        .neighbor-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .neighbor-dot {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(5px);
+            opacity: 0.7;
+            animation: floatNeighbor 15s infinite ease-in-out;
+        }
+
+        .neighbor-dot--1 {
+            width: 20px;
+            height: 20px;
+            background: var(--color-primary);
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+
+        .neighbor-dot--2 {
+            width: 30px;
+            height: 30px;
+            background: var(--color-secondary);
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 3s;
+            animation-duration: 25s;
+        }
+
+        .neighbor-dot--3 {
+            width: 15px;
+            height: 15px;
+            background: var(--color-accent);
+            top: 60%;
+            left: 30%;
+            animation-delay: 7s;
+            animation-duration: 18s;
+        }
+
+        .neighbor-dot--4 {
+            width: 25px;
+            height: 25px;
+            background: var(--color-accent2);
+            top: 30%;
+            right: 20%;
+            animation-delay: 5s;
+            animation-duration: 30s;
+        }
+
+        @keyframes floatNeighbor {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(100px, 150px) scale(1.5); }
+            50% { transform: translate(200px, 0) scale(1); }
+            75% { transform: translate(100px, -150px) scale(0.5); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        
+        /* Back to Platform Button */
+        .back-button {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition-base);
+            box-shadow: 0 10px 20px rgba(74, 0, 224, 0.5);
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(74, 0, 224, 0.7);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: rgba(26, 26, 46, 0.9);
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(74, 0, 224, 0.4);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(136, 211, 206, 0.3);
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: rgba(248, 249, 250, 0.7);
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .info-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9em;
+            margin: 10px 0;
+            box-shadow: 0 4px 15px rgba(110, 69, 226, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(110, 69, 226, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(110, 69, 226, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(110, 69, 226, 0); }
+        }
+        
+        .panel {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .control-panel {
+            flex: 1;
+            background: rgba(30, 30, 60, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-width: 300px;
+            animation: slideInLeft 0.5s ease-out;
+        }
+        
+        .visualization-panel {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 380px;
+            background: rgba(20, 20, 40, 0.6);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            transition: all 0.3s;
+        }
+        
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Manual section styles */
+        .manual-container {
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .manual-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 0;
+        }
+        
+        .manual-header h2 {
+            color: var(--accent);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .manual-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .manual-content.expanded {
+            max-height: 1000px;
+            transition: max-height 0.5s ease-in;
+        }
+        
+        .manual-section {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(40, 40, 80, 0.6);
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .manual-section h3 {
+            color: var(--secondary);
+            border-bottom: 1px solid var(--primary);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .manual-section ul {
+            padding-left: 20px;
+        }
+        
+        .manual-section li {
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .manual-section li:before {
+            content: "•";
+            color: var(--accent);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        /* Dataset table styles */
+        .dataset-container {
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .dataset-header h2 {
+            color: var(--accent);
+            margin: 0 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(110, 69, 226, 0.3);
+        }
+        
+        th {
+            background-color: rgba(110, 69, 226, 0.2);
+            color: var(--secondary);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr {
+            transition: background-color 0.3s;
+        }
+        
+        tr:hover {
+            background-color: rgba(110, 69, 226, 0.1);
+            transform: scale(1.01);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-normal {
+            color: var(--secondary);
+        }
+        
+        .status-failure {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .highlight {
+            background-color: rgba(255, 126, 95, 0.1);
+        }
+        
+        /* Calculation section styles */
+        .calculation-container {
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .calculation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 0;
+        }
+        
+        .calculation-header h2 {
+            color: var(--accent);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calculation-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .calculation-content.expanded {
+            max-height: 1000px;
+            transition: max-height 0.5s ease-in;
+        }
+        
+        .calculation-section {
+            margin-bottom: 15px;
+            background: rgba(40, 40, 80, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .calculation-section h3 {
+            color: var(--secondary);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .calculation-step {
+            margin-bottom: 10px;
+            padding-left: 15px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .calculation-formula {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: block;
+            margin: 10px 0;
+            color: var(--accent);
+            border-left: 3px solid var(--accent);
+        }
+        
+        .calculation-result {
+            font-weight: bold;
+            color: var(--accent);
+            background: rgba(255, 126, 95, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .control-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--secondary);
+        }
+        
+        select, input[type="range"], button, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(110, 69, 226, 0.3);
+            font-size: 1em;
+            background: rgba(30, 30, 60, 0.8);
+            color: var(--light);
+            transition: all 0.2s;
+        }
+        
+        select:focus, input:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 126, 95, 0.3);
+        }
+        
+        button {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(110, 69, 226, 0.3);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(110, 69, 226, 0.4);
+        }
+        
+        button:hover:after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 1;
+            }
+            20% {
+                transform: scale(25, 25);
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(40, 40);
+            }
+        }
+        
+        .file-upload {
+            border: 2px dashed var(--primary);
+            background: rgba(110, 69, 226, 0.1);
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            color: var(--light);
+            font-size: 1.05em;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-upload:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        .file-upload:hover {
+            background: rgba(110, 69, 226, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .metric-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .metric-card {
+            background: rgba(30, 30, 60, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .metric-card:hover:before {
+            transform: scaleX(1);
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .metric-card:hover .metric-value {
+            transform: scale(1.1);
+        }
+        
+        .data-info {
+            background: rgba(30, 30, 60, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            color: var(--light);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sample-btn {
+            margin-bottom: 15px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--secondary) 100%);
+            color: var(--dark);
+            font-weight: 700;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(110, 69, 226, 0.3);
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--accent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .tab:hover:not(.active) {
+            border-bottom: 3px solid rgba(255, 126, 95, 0.5);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .weight-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .weight-control {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: rgba(40, 40, 80, 0.6);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .weight-control:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .weight-slider {
+            width: 100%;
+        }
+        
+        .weight-value {
+            font-size: 14px;
+            color: var(--secondary);
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(136, 211, 206, 0.2);
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted var(--secondary);
+            cursor: help;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: var(--light);
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            background: var(--success);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .walkthrough-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        
+        .walkthrough-container.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .walkthrough-content {
+            background: var(--dark);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .walkthrough-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5em;
+            cursor: pointer;
+            width: auto;
+        }
+        
+        .walkthrough-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .walkthrough-step {
+            display: none;
+        }
+        
+        .walkthrough-step.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @media (max-width: 1000px) {
+            .panel {
+                flex-direction: column;
+            }
+            
+            .metric-display {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .metric-display {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .back-button {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="quantum-bg"></div>
+    <div class="knn-waves">
+        <div class="knn-wave"></div>
+        <div class="knn-wave"></div>
+        <div class="knn-wave"></div>
+    </div>
+    <div class="neighbor-dots">
+        <div class="neighbor-dot neighbor-dot--1"></div>
+        <div class="neighbor-dot neighbor-dot--2"></div>
+        <div class="neighbor-dot neighbor-dot--3"></div>
+        <div class="neighbor-dot neighbor-dot--4"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <!-- Fixed Back to Platform Button -->
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Platform
+            </a>
+            <h1><i class="fas fa-robot"></i> Adaptive Weight Explorer</h1>
+            <div class="subtitle">Optimize class weights for imbalanced robotics data using weighted kNN</div>
+            <div class="info-badge">
+                <i class="fas fa-lightbulb"></i> Weighted kNN helps balance classification for rare events
+            </div>
+            <button id="walkthroughBtn" style="width: auto; padding: 10px 20px; margin-top: 10px;">
+                <i class="fas fa-graduation-cap"></i> Start Interactive Walkthrough
+            </button>
+        </div>
+        
+        <!-- Instruction Manual Section -->
+        <div class="manual-container">
+            <div class="manual-header" id="manualToggle">
+                <h2><i class="fas fa-book"></i> Instruction Manual</h2>
+                <span id="manualToggleIcon">▼</span>
+            </div>
+            <div class="manual-content" id="manualContent">
+                <div class="manual-section">
+                    <h3><i class="fas fa-info-circle"></i> Overview</h3>
+                    <p>The Adaptive Weight Explorer is a visualization tool designed to help robotics engineers and data scientists analyze and optimize class weights for imbalanced datasets, with a focus on weighted k-Nearest Neighbors (kNN) classification.</p>
+                </div>
+                
+                <div class="manual-section">
+                    <h3><i class="fas fa-cogs"></i> How It Works (Weighted kNN Connection)</h3>
+                    <p>The tool simulates a weighted kNN classifier by:</p>
+                    <ul>
+                        <li>Calculating adaptive weights based on class distribution (inverse frequency)</li>
+                        <li>Applying these weights to modify the decision boundaries</li>
+                        <li>Visualizing how different weighting strategies affect classification</li>
+                    </ul>
+                    <p>In weighted kNN:</p>
+                    <ul>
+                        <li>Each neighbor's vote is weighted by its distance and class weight</li>
+                        <li>Minority classes receive higher weights to compensate for their lower frequency</li>
+                        <li>The decision boundary shifts to better accommodate rare classes</li>
+                    </ul>
+                </div>
+                
+                <div class="manual-section">
+                    <h3><i class="fas fa-list-ol"></i> Step-by-Step Instructions</h3>
+                    <h4>1. Load Your Data</h4>
+                    <ul>
+                        <li><strong>Option 1</strong>: Click "Load Robotics Dataset" to use the built-in sample (recommended for first-time users)</li>
+                        <li><strong>Option 2</strong>: Drag & drop your CSV file or click to browse</li>
+                    </ul>
+                    
+                    <h4>2. Select Features</h4>
+                    <ul>
+                        <li>Choose one feature for the X-axis from the dropdown</li>
+                        <li>Choose one feature for the Y-axis from the dropdown</li>
+                        <li>Select your target variable (the class you want to predict)</li>
+                    </ul>
+                    
+                    <h4>3. Analyze Data</h4>
+                    <ul>
+                        <li>Click "Analyze Data" to:
+                            <ul>
+                                <li>Calculate class distribution</li>
+                                <li>Compute imbalance ratio</li>
+                                <li>Display initial decision boundaries</li>
+                                <li>Show performance metrics</li>
+                            </ul>
+                        </li>
+                    </ul>
+                    
+                    <h4>4. Configure Weights</h4>
+                    <p>Select a weighting method:</p>
+                    <ul>
+                        <li><strong>Inverse Distance</strong>: Weights based on distance to neighbors</li>
+                        <li><strong>Gaussian</strong>: Uses Gaussian kernel for smoother weighting</li>
+                        <li><strong>Adaptive Class Weight</strong>: Automatically adjusts weights based on class frequency</li>
+                        <li><strong>Custom Weights</strong>: Manually set weights for each class</li>
+                    </ul>
+                    <p>Adjust sensitivity to control weight strength.</p>
+                    
+                    <h4>5. Apply & Optimize</h4>
+                    <ul>
+                        <li>Click "Apply Adaptive Weights" to update the visualization</li>
+                        <li>Use "Auto-Optimize Weights" to simulate an optimization process</li>
+                    </ul>
+                </div>
+                
+                <div class="manual-section">
+                    <h3><i class="fas fa-chart-area"></i> Understanding the Visualizations</h3>
+                    <h4>Decision Boundary Chart</h4>
+                    <ul>
+                        <li>Shows how your data points are distributed</li>
+                        <li>Different colors represent different classes</li>
+                        <li>The shaded areas show where the classifier would predict each class</li>
+                        <li>With weighted kNN, you'll see the boundaries shift toward majority classes</li>
+                    </ul>
+                    
+                    <h4>Class Distribution Chart</h4>
+                    <ul>
+                        <li>Bar graph showing the count of each class</li>
+                        <li>Helps visualize the imbalance in your dataset</li>
+                    </ul>
+                    
+                    <h4>Performance Metrics</h4>
+                    <ul>
+                        <li><strong>Imbalance Ratio</strong>: Ratio of minority to majority class sizes</li>
+                        <li><strong>Precision</strong>: Percentage of correct predictions for a class</li>
+                        <li><strong>Recall</strong>: Percentage of class instances correctly identified</li>
+                        <li><strong>F1 Score</strong>: Balance between precision and recall</li>
+                    </ul>
+                </div>
+                
+                <div class="manual-section">
+                    <h3><i class="fas fa-code"></i> Technical Details</h3>
+                    <p>The tool calculates weights using:</p>
+                    <div class="calculation-formula">
+                        weight = (total_samples / (n_classes * class_count)) ^ sensitivity
+                    </div>
+                    <p>For two classes with counts [90, 10]:</p>
+                    <ul>
+                        <li>Default weights would be [1.0, 9.0]</li>
+                        <li>With sensitivity=1.5: [1.0, 27.0]</li>
+                    </ul>
+                </div>
+                
+                <div class="manual-section">
+                    <h3><i class="fas fa-lightbulb"></i> Tips for Effective Use</h3>
+                    <ul>
+                        <li>Start with the sample dataset to understand the tool</li>
+                        <li>Try different weighting methods to see their effects</li>
+                        <li>Increase sensitivity when you need stronger compensation for imbalance</li>
+                        <li>Focus on recall for critical failure detection</li>
+                        <li>Balance precision and recall using F1 score as guidance</li>
+                    </ul>
+                </div>
+                
+                <div class="manual-section">
+                    <h3><i class="fas fa-road"></i> Example Workflow</h3>
+                    <ol>
+                        <li>Load the sample robotics dataset</li>
+                        <li>Select sensor1 for X, sensor2 for Y, and status as target</li>
+                        <li>Analyze to see the initial imbalance (15 normals vs 4 failures)</li>
+                        <li>Switch to "Adaptive Class Weight" method</li>
+                        <li>Apply weights and observe the decision boundary shift</li>
+                        <li>Increase sensitivity to 1.5 and re-apply</li>
+                        <li>Note the improvement in recall for the "failure" class</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dataset Table Section -->
+        <div class="dataset-container">
+            <div class="dataset-header">
+                <h2><i class="fas fa-table"></i> Robotics Sensor Dataset (19 samples)</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Sensor1</th>
+                        <th>Sensor2</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>0.85</td>
+                        <td>0.92</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>0.91</td>
+                        <td>0.89</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>0.82</td>
+                        <td>0.94</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>1.12</td>
+                        <td>1.05</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>0.95</td>
+                        <td>1.02</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>1.21</td>
+                        <td>1.15</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>1.05</td>
+                        <td>1.12</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>0.99</td>
+                        <td>1.01</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>1.08</td>
+                        <td>0.97</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>1.15</td>
+                        <td>1.21</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td>1.32</td>
+                        <td>1.28</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td>1.18</td>
+                        <td>1.24</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>13</td>
+                        <td>1.42</td>
+                        <td>1.38</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>14</td>
+                        <td>1.55</td>
+                        <td>1.62</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr>
+                        <td>15</td>
+                        <td>1.48</td>
+                        <td>1.51</td>
+                        <td class="status-normal">normal</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td>16</td>
+                        <td>2.85</td>
+                        <td>3.12</td>
+                        <td class="status-failure">failure</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td>17</td>
+                        <td>3.15</td>
+                        <td>2.88</td>
+                        <td class="status-failure">failure</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td>18</td>
+                        <td>1.92</td>
+                        <td>4.15</td>
+                        <td class="status-failure">failure</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td>19</td>
+                        <td>0.45</td>
+                        <td>3.78</td>
+                        <td class="status-failure">failure</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 10px; font-size: 0.9em; color: var(--secondary);">
+                <strong>Dataset Summary:</strong> 15 normal readings (78.9%) | 4 failure readings (21.1%)
+            </div>
+        </div>
+        
+        <!-- Calculation Section -->
+        <div class="calculation-container">
+            <div class="calculation-header" id="calculationToggle">
+                <h2><i class="fas fa-calculator"></i> Show Calculations for Example Dataset</h2>
+                <span id="calculationToggleIcon">▼</span>
+            </div>
+            <div class="calculation-content" id="calculationContent">
+                <div class="calculation-section">
+                    <h3><i class="fas fa-chart-pie"></i> Sample Dataset Statistics</h3>
+                    <div class="calculation-step">
+                        <p>Total samples: <span class="calculation-result">19</span></p>
+                        <p>Classes: <span class="calculation-result">normal (15), failure (4)</span></p>
+                        <p>Imbalance ratio: <span class="calculation-result">4/15 ≈ 0.267</span></p>
+                    </div>
+                    
+                    <h3><i class="fas fa-balance-scale"></i> Weight Calculation</h3>
+                    <div class="calculation-step">
+                        <p>Formula:</p>
+                        <div class="calculation-formula">
+                            weight = (total_samples / (n_classes * class_count))
+                        </div>
+                        <p>For our sample dataset:</p>
+                        <div class="calculation-formula">
+                            normal_weight = (19 / (2 * 15)) ≈ 0.6333
+                        </div>
+                        <div class="calculation-formula">
+                            failure_weight = (19 / (2 * 4)) ≈ 2.375
+                        </div>
+                        <p>Since weights are typically normalized so the majority class has weight 1:</p>
+                        <div class="calculation-formula">
+                            normalized_weight = class_weight / min_weight
+                        </div>
+                        <div class="calculation-formula">
+                            normal_weight = 0.6333 / 0.6333 = 1.0
+                        </div>
+                        <div class="calculation-formula">
+                            failure_weight = 2.375 / 0.6333 ≈ 3.75
+                        </div>
+                        <p>Final weights:</p>
+                        <p>normal: <span class="calculation-result">1.0</span></p>
+                        <p>failure: <span class="calculation-result">3.75</span></p>
+                    </div>
+                    
+                    <h3><i class="fas fa-sliders-h"></i> With Sensitivity Adjustment</h3>
+                    <div class="calculation-step">
+                        <p>Applying sensitivity (default 1.0):</p>
+                        <div class="calculation-formula">
+                            adjusted_weight = weight ^ sensitivity
+                        </div>
+                        <p>With sensitivity=1.5:</p>
+                        <div class="calculation-formula">
+                            normal_weight = 1.0 ^ 1.5 = 1.0
+                        </div>
+                        <div class="calculation-formula">
+                            failure_weight = 3.75 ^ 1.5 ≈ 7.28
+                        </div>
+                        <p>Adjusted weights:</p>
+                        <p>normal: <span class="calculation-result">1.0</span></p>
+                        <p>failure: <span class="calculation-result">7.28</span></p>
+                    </div>
+                    
+                    <h3><i class="fas fa-project-diagram"></i> Decision Boundary Impact</h3>
+                    <div class="calculation-step">
+                        <p>The decision boundary is calculated based on weighted distances:</p>
+                        <div class="calculation-formula">
+                            weighted_distance = distance * class_weight
+                        </div>
+                        <p>For a point between classes, it will be classified as the class with the higher weighted "pull".</p>
+                        <p>With higher weights for the minority class, the boundary shifts toward the majority class, creating a larger region for the minority class.</p>
+                    </div>
+                    
+                    <h3><i class="fas fa-chart-line"></i> Metrics Calculation</h3>
+                    <div class="calculation-step">
+                        <p>Simulated metrics based on weights:</p>
+                        <div class="calculation-formula">
+                            recall = base_recall + (minority_weight - 1) * 0.15
+                        </div>
+                        <div class="calculation-formula">
+                            precision = base_precision + (minority_weight - 1) * 0.1
+                        </div>
+                        <div class="calculation-formula">
+                            F1 = 2 * (precision * recall) / (precision + recall)
+                        </div>
+                        <p>For our example with failure_weight=3.75:</p>
+                        <div class="calculation-formula">
+                            recall = 0.6 + (3.75 - 1) * 0.15 ≈ 1.0125 (capped at 1.0)
+                        </div>
+                        <div class="calculation-formula">
+                            precision = 0.7 + (3.75 - 1) * 0.1 ≈ 0.975 (capped at 1.0)
+                        </div>
+                        <div class="calculation-formula">
+                            F1 = 2 * (0.975 * 1.0) / (0.975 + 1.0) = 0.9875
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <div class="control-panel">
+                <div class="tab-content active" id="data-tab">
+                    <button class="sample-btn" id="loadSampleBtn">
+                        <i class="fas fa-database"></i> Load Robotics Dataset
+                    </button>
+                    <div class="file-upload" id="fileDropZone">
+                        <p><i class="fas fa-cloud-upload-alt"></i> Drag & drop your CSV file</p>
+                        <p>or</p>
+                        <input type="file" id="fileInput" accept=".csv">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="xFeature">
+                            X Feature:
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Select the feature to display on the X-axis of the scatter plot</span>
+                            </span>
+                        </label>
+                        <select id="xFeature"></select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="yFeature">
+                            Y Feature:
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Select the feature to display on the Y-axis of the scatter plot</span>
+                            </span>
+                        </label>
+                        <select id="yFeature"></select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="targetFeature">
+                            Target Feature:
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Select the target variable (class) you want to predict</span>
+                            </span>
+                        </label>
+                        <select id="targetFeature"></select>
+                    </div>
+                    
+                    <button id="analyzeBtn">
+                        <i class="fas fa-chart-bar"></i> Analyze Data
+                    </button>
+                    
+                    <div class="data-info" id="dataInfo">
+                        <h3><i class="fas fa-info-circle"></i> Dataset Information</h3>
+                        <p>No data loaded</p>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="weights-tab">
+                    <h3><i class="fas fa-weight"></i> Adaptive Weight Configuration</h3>
+                    
+                    <div class="control-group">
+                        <label for="weightMethod">
+                            Weighting Method:
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Choose how to weight the classes in the kNN algorithm</span>
+                            </span>
+                        </label>
+                        <select id="weightMethod">
+                            <option value="inverse">Inverse Distance</option>
+                            <option value="gaussian">Gaussian</option>
+                            <option value="adaptive">Adaptive Class Weight</option>
+                            <option value="custom">Custom Weights</option>
+                        </select>
+                    </div>
+                    
+                    <div id="adaptiveControls" class="control-group">
+                        <label>
+                            Class Weights (Automatically Adjusted)
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Weights are calculated based on class frequency</span>
+                            </span>
+                        </label>
+                        <div id="classWeightDisplay"></div>
+                    </div>
+                    
+                    <div id="customControls" class="control-group" style="display: none;">
+                        <label>
+                            Manual Class Weights
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Manually set weights for each class</span>
+                            </span>
+                        </label>
+                        <div id="manualWeightControls"></div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="weightSensitivity">
+                            Weight Sensitivity:
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltiptext">Control how strongly weights affect the decision boundary</span>
+                            </span>
+                        </label>
+                        <input type="range" id="weightSensitivity" min="0.1" max="2" step="0.1" value="1">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="sensitivityProgress"></div>
+                        </div>
+                        <span id="sensitivityValue">1.0</span>
+                    </div>
+                    
+                    <button id="applyWeightsBtn">
+                        <i class="fas fa-check-circle"></i> Apply Adaptive Weights
+                    </button>
+                    <button id="optimizeWeightsBtn">
+                        <i class="fas fa-magic"></i> Auto-Optimize Weights
+                    </button>
+                </div>
+            </div>
+            
+            <div class="visualization-panel">
+                <div class="chart-container">
+                    <canvas id="decisionBoundaryChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="classDistributionChart"></canvas>
+                </div>
+                
+                <div class="metric-display">
+                    <div class="metric-card">
+                        <div><i class="fas fa-balance-scale-left"></i> Imbalance Ratio</div>
+                        <div class="metric-value" id="imbalanceRatio">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div><i class="fas fa-bullseye"></i> Precision</div>
+                        <div class="metric-value" id="precision">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div><i class="fas fa-search"></i> Recall</div>
+                        <div class="metric-value" id="recall">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div><i class="fas fa-star"></i> F1 Score</div>
+                        <div class="metric-value" id="f1">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Walkthrough Modal -->
+    <div class="walkthrough-container" id="walkthrough">
+        <div class="walkthrough-content">
+            <button class="walkthrough-close" id="walkthroughClose">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="walkthrough-step active" id="step1">
+                <h2><i class="fas fa-play-circle"></i> Welcome to Adaptive Weight Explorer</h2>
+                <p>This interactive walkthrough will guide you through using the tool to analyze and optimize class weights for imbalanced robotics data.</p>
+                <p>You'll learn how to:</p>
+                <ul>
+                    <li>Load and analyze robotics sensor data</li>
+                    <li>Understand class imbalance issues</li>
+                    <li>Apply weighted kNN techniques</li>
+                    <li>Interpret decision boundaries and performance metrics</li>
+                </ul>
+                <div class="walkthrough-nav">
+                    <div></div>
+                    <button onclick="showWalkthroughStep(2)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="walkthrough-step" id="step2">
+                <h2><i class="fas fa-database"></i> Step 1: Load Your Data</h2>
+                <p>Start by loading a dataset. You can:</p>
+                <ol>
+                    <li>Click "Load Robotics Dataset" to use the built-in sample data</li>
+                    <li>Drag and drop your own CSV file</li>
+                </ol>
+                <p>The sample dataset contains 19 sensor readings with 15 normal operations and 4 failure events, demonstrating a typical class imbalance scenario in robotics.</p>
+                <div class="walkthrough-nav">
+                    <button onclick="showWalkthroughStep(1)"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button onclick="showWalkthroughStep(3)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="walkthrough-step" id="step3">
+                <h2><i class="fas fa-sliders-h"></i> Step 2: Select Features</h2>
+                <p>Choose which features to visualize:</p>
+                <ul>
+                    <li>Select one feature for the X-axis (e.g., Sensor1)</li>
+                    <li>Select one feature for the Y-axis (e.g., Sensor2)</li>
+                    <li>Select the target variable (e.g., Status)</li>
+                </ul>
+                <p>These selections will determine how your data is visualized in the scatter plot and how the decision boundaries are calculated.</p>
+                <div class="walkthrough-nav">
+                    <button onclick="showWalkthroughStep(2)"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button onclick="showWalkthroughStep(4)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="walkthrough-step" id="step4">
+                <h2><i class="fas fa-chart-bar"></i> Step 3: Analyze Data</h2>
+                <p>Click "Analyze Data" to:</p>
+                <ul>
+                    <li>Calculate class distribution</li>
+                    <li>Compute imbalance ratio</li>
+                    <li>Display initial decision boundaries</li>
+                    <li>Show performance metrics</li>
+                </ul>
+                <p>At this stage, you'll see the raw data without any weighting applied. Notice how the minority class (failures) might be overlooked by the classifier.</p>
+                <div class="walkthrough-nav">
+                    <button onclick="showWalkthroughStep(3)"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button onclick="showWalkthroughStep(5)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="walkthrough-step" id="step5">
+                <h2><i class="fas fa-weight"></i> Step 4: Configure Weights</h2>
+                <p>Select a weighting method:</p>
+                <ul>
+                    <li><strong>Inverse Distance</strong>: Weight by distance to neighbors</li>
+                    <li><strong>Gaussian</strong>: Use Gaussian kernel for smoother weighting</li>
+                    <li><strong>Adaptive Class Weight</strong>: Automatically adjust based on class frequency</li>
+                    <li><strong>Custom Weights</strong>: Manually set weights for each class</li>
+                </ul>
+                <p>Adjust the sensitivity slider to control how strongly weights affect the decision boundary.</p>
+                <div class="walkthrough-nav">
+                    <button onclick="showWalkthroughStep(4)"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button onclick="showWalkthroughStep(6)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="walkthrough-step" id="step6">
+                <h2><i class="fas fa-check-circle"></i> Step 5: Apply & Optimize</h2>
+                <p>Click "Apply Adaptive Weights" to update the visualization with your selected weighting strategy.</p>
+                <p>Observe how the decision boundary shifts to better accommodate the minority class.</p>
+                <p>Use "Auto-Optimize Weights" to simulate an optimization process that finds the best weights for your data.</p>
+                <div class="walkthrough-nav">
+                    <button onclick="showWalkthroughStep(5)"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button onclick="showWalkthroughStep(7)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="walkthrough-step" id="step7">
+                <h2><i class="fas fa-tachometer-alt"></i> Step 6: Interpret Results</h2>
+                <p>Examine the performance metrics:</p>
+                <ul>
+                    <li><strong>Imbalance Ratio</strong>: Ratio between minority and majority classes</li>
+                    <li><strong>Precision</strong>: How accurate positive predictions are</li>
+                    <li><strong>Recall</strong>: How many actual positives were identified</li>
+                    <li><strong>F1 Score</strong>: Balance between precision and recall</li>
+                </ul>
+                <p>For failure detection in robotics, recall is often the most important metric.</p>
+                <div class="walkthrough-nav">
+                    <button onclick="showWalkthroughStep(6)"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button onclick="closeWalkthrough()">Finish <i class="fas fa-check"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Sample robotics dataset (sensor readings with rare failure events)
+        const roboticsSampleCSV = `sensor1,sensor2,status
+0.85,0.92,normal
+0.91,0.89,normal
+0.82,0.94,normal
+1.12,1.05,normal
+0.95,1.02,normal
+1.21,1.15,normal
+1.05,1.12,normal
+0.99,1.01,normal
+1.08,0.97,normal
+1.15,1.21,normal
+1.32,1.28,normal
+1.18,1.24,normal
+1.42,1.38,normal
+1.55,1.62,normal
+1.48,1.51,normal
+2.85,3.12,failure
+3.15,2.88,failure
+1.92,4.15,failure
+0.45,3.78,failure`;
+
+        // DOM Elements
+        const elements = {
+            fileInput: document.getElementById('fileInput'),
+            fileDropZone: document.getElementById('fileDropZone'),
+            xFeature: document.getElementById('xFeature'),
+            yFeature: document.getElementById('yFeature'),
+            targetFeature: document.getElementById('targetFeature'),
+            analyzeBtn: document.getElementById('analyzeBtn'),
+            loadSampleBtn: document.getElementById('loadSampleBtn'),
+            weightMethod: document.getElementById('weightMethod'),
+            adaptiveControls: document.getElementById('adaptiveControls'),
+            customControls: document.getElementById('customControls'),
+            classWeightDisplay: document.getElementById('classWeightDisplay'),
+            manualWeightControls: document.getElementById('manualWeightControls'),
+            weightSensitivity: document.getElementById('weightSensitivity'),
+            sensitivityValue: document.getElementById('sensitivityValue'),
+            sensitivityProgress: document.getElementById('sensitivityProgress'),
+            applyWeightsBtn: document.getElementById('applyWeightsBtn'),
+            optimizeWeightsBtn: document.getElementById('optimizeWeightsBtn'),
+            dataInfo: document.getElementById('dataInfo'),
+            imbalanceRatio: document.getElementById('imbalanceRatio'),
+            precision: document.getElementById('precision'),
+            recall: document.getElementById('recall'),
+            f1: document.getElementById('f1'),
+            decisionBoundaryChart: document.getElementById('decisionBoundaryChart'),
+            classDistributionChart: document.getElementById('classDistributionChart'),
+            manualToggle: document.getElementById('manualToggle'),
+            manualContent: document.getElementById('manualContent'),
+            manualToggleIcon: document.getElementById('manualToggleIcon'),
+            calculationToggle: document.getElementById('calculationToggle'),
+            calculationContent: document.getElementById('calculationContent'),
+            calculationToggleIcon: document.getElementById('calculationToggleIcon'),
+            walkthrough: document.getElementById('walkthrough'),
+            walkthroughClose: document.getElementById('walkthroughClose'),
+            walkthroughBtn: document.getElementById('walkthroughBtn'),
+            notification: document.getElementById('notification')
+        };
+
+        // Application state
+        const state = {
+            data: null,
+            features: [],
+            target: null,
+            classes: [],
+            classDistribution: {},
+            decisionBoundaryChart: null,
+            classDistributionChart: null,
+            currentWeights: {},
+            manualExpanded: false,
+            calculationExpanded: false,
+            walkthroughStep: 1
+        };
+
+        // Initialize the application
+        function init() {
+            initCharts();
+            setupEventListeners();
+            loadSampleData();
+            
+            // Toggle manual section
+            elements.manualToggle.addEventListener('click', function() {
+                state.manualExpanded = !state.manualExpanded;
+                elements.manualContent.classList.toggle('expanded', state.manualExpanded);
+                elements.manualToggleIcon.textContent = state.manualExpanded ? '▲' : '▼';
+            });
+            
+            // Toggle calculation section
+            elements.calculationToggle.addEventListener('click', function() {
+                state.calculationExpanded = !state.calculationExpanded;
+                elements.calculationContent.classList.toggle('expanded', state.calculationExpanded);
+                elements.calculationToggleIcon.textContent = state.calculationExpanded ? '▲' : '▼';
+            });
+            
+            // Update sensitivity progress bar
+            elements.weightSensitivity.addEventListener('input', function() {
+                const value = this.value;
+                elements.sensitivityValue.textContent = value;
+                elements.sensitivityProgress.style.width = ((value - 0.1) / (2 - 0.1)) * 100 + '%';
+            });
+            
+            // Initialize progress bar
+            elements.sensitivityProgress.style.width = '50%';
+            
+            // Walkthrough
+            elements.walkthroughBtn.addEventListener('click', function() {
+                elements.walkthrough.classList.add('active');
+            });
+            
+            elements.walkthroughClose.addEventListener('click', closeWalkthrough);
+        }
+
+        // Walkthrough functions
+        function showWalkthroughStep(step) {
+            document.querySelectorAll('.walkthrough-step').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('step' + step).classList.add('active');
+            state.walkthroughStep = step;
+        }
+
+        function closeWalkthrough() {
+            elements.walkthrough.classList.remove('active');
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            elements.notification.textContent = message;
+            elements.notification.style.background = type === 'success' ? 'var(--success)' : 'var(--danger)';
+            elements.notification.classList.add('show');
+            
+            setTimeout(() => {
+                elements.notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize Chart.js charts
+        function initCharts() {
+            // Decision Boundary Chart
+            state.decisionBoundaryChart = new Chart(elements.decisionBoundaryChart, {
+                type: 'scatter',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Feature X', color: '#88d3ce' },
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#88d3ce' }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Feature Y', color: '#88d3ce' },
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#88d3ce' }
+                        }
+                    },
+                    plugins: {
+                        title: { 
+                            display: true, 
+                            text: 'Decision Boundary', 
+                            color: '#ff7e5f',
+                            font: { size: 16 }
+                        },
+                        legend: { 
+                            position: 'top',
+                            labels: { 
+                                color: '#f8f9fa',
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `(${context.parsed.x}, ${context.parsed.y}) - ${context.dataset.label}`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+            
+            // Class Distribution Chart
+            state.classDistributionChart = new Chart(elements.classDistributionChart, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Class Distribution',
+                        data: [],
+                        backgroundColor: [],
+                        borderColor: [],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { 
+                            display: true, 
+                            text: 'Class Distribution', 
+                            color: '#ff7e5f',
+                            font: { size: 16 }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#f8f9fa' }
+                        },
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#f8f9fa' }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            elements.fileInput.addEventListener('change', handleFileSelect);
+            elements.fileDropZone.addEventListener('dragover', handleDragOver);
+            elements.fileDropZone.addEventListener('drop', handleDrop);
+            elements.fileDropZone.addEventListener('click', () => elements.fileInput.click());
+            elements.loadSampleBtn.addEventListener('click', loadSampleData);
+            elements.analyzeBtn.addEventListener('click', analyzeData);
+            elements.weightMethod.addEventListener('change', updateWeightControls);
+            elements.weightSensitivity.addEventListener('input', updateSensitivityValue);
+            elements.applyWeightsBtn.addEventListener('click', applyAdaptiveWeights);
+            elements.optimizeWeightsBtn.addEventListener('click', optimizeWeights);
+        }
+
+        // File handling
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) parseCSV(file);
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            elements.fileDropZone.style.backgroundColor = 'rgba(110, 69, 226, 0.2)';
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            elements.fileDropZone.style.backgroundColor = '';
+            const file = event.dataTransfer.files[0];
+            if (file && file.name.endsWith('.csv')) {
+                elements.fileInput.files = event.dataTransfer.files;
+                parseCSV(file);
+            }
+        }
+
+        function parseCSV(file) {
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    state.data = results.data.filter(row => {
+                        return Object.values(row).some(val => val !== null && val !== '');
+                    });
+                    state.features = results.meta.fields;
+                    updateFeatureSelectors();
+                    updateDataInfo();
+                    showNotification('Dataset loaded successfully!', 'success');
+                },
+                error: function(error) {
+                    showNotification("Error parsing CSV file. Please check the file format.", 'error');
+                }
+            });
+        }
+
+        function loadSampleData() {
+            Papa.parse(roboticsSampleCSV, {
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    state.data = results.data.filter(row => row.sensor1 && row.sensor2 && row.status);
+                    state.features = Object.keys(state.data[0]);
+                    updateFeatureSelectors();
+                    updateDataInfo();
+                    
+                    // Auto-select features
+                    elements.xFeature.value = 'sensor1';
+                    elements.yFeature.value = 'sensor2';
+                    elements.targetFeature.value = 'status';
+                    
+                    // Auto-analyze
+                    setTimeout(() => {
+                        analyzeData();
+                        showNotification('Sample dataset loaded and analyzed!', 'success');
+                    }, 300);
+                }
+            });
+        }
+
+        function updateFeatureSelectors() {
+            elements.xFeature.innerHTML = '';
+            elements.yFeature.innerHTML = '';
+            elements.targetFeature.innerHTML = '';
+            
+            state.features.forEach(feature => {
+                const option = document.createElement('option');
+                option.value = feature;
+                option.textContent = feature;
+                elements.xFeature.appendChild(option.cloneNode(true));
+                elements.yFeature.appendChild(option.cloneNode(true));
+                elements.targetFeature.appendChild(option.cloneNode(true));
+            });
+        }
+
+        function updateDataInfo() {
+            if (!state.data || state.data.length === 0) {
+                elements.dataInfo.innerHTML = '<h3><i class="fas fa-info-circle"></i> Dataset Information</h3><p>No data loaded</p>';
+                return;
+            }
+            
+            elements.dataInfo.innerHTML = `
+                <h3><i class="fas fa-info-circle"></i> Dataset Information</h3>
+                <p>Features: ${state.features.length}</p>
+                <p>Samples: ${state.data.length}</p>
+            `;
+        }
+
+        function updateSensitivityValue() {
+            elements.sensitivityValue.textContent = elements.weightSensitivity.value;
+        }
+
+        function updateWeightControls() {
+            const method = elements.weightMethod.value;
+            elements.adaptiveControls.style.display = method === 'adaptive' ? 'block' : 'none';
+            elements.customControls.style.display = method === 'custom' ? 'block' : 'none';
+            
+            if (method === 'adaptive') {
+                updateAdaptiveWeightDisplay();
+            } else if (method === 'custom') {
+                setupManualWeightControls();
+            }
+        }
+
+        function updateAdaptiveWeightDisplay() {
+            if (!state.classes || state.classes.length === 0) return;
+            
+            const total = Object.values(state.classDistribution).reduce((sum, count) => sum + count, 0);
+            let html = '';
+            
+            state.classes.forEach((cls, index) => {
+                const count = state.classDistribution[cls];
+                const weight = (total / (state.classes.length * count)).toFixed(2);
+                state.currentWeights[cls] = parseFloat(weight);
+                
+                html += `
+                    <div class="weight-control">
+                        <div>${cls}</div>
+                        <div class="weight-value">${weight}x</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(weight * 10, 100)}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            elements.classWeightDisplay.innerHTML = html;
+        }
+
+        function setupManualWeightControls() {
+            if (!state.classes || state.classes.length === 0) return;
+            
+            let html = '';
+            state.classes.forEach((cls, index) => {
+                const defaultWeight = index === state.classes.length - 1 ? '2.0' : '1.0';
+                state.currentWeights[cls] = parseFloat(defaultWeight);
+                
+                html += `
+                    <div class="control-group">
+                        <label for="weight-${cls}">${cls} Weight:</label>
+                        <input type="number" id="weight-${cls}" class="weight-slider" min="0.1" max="10" step="0.1" value="${defaultWeight}">
+                    </div>
+                `;
+            });
+            
+            elements.manualWeightControls.innerHTML = html;
+            
+            // Add event listeners
+            state.classes.forEach(cls => {
+                const element = document.getElementById(`weight-${cls}`);
+                if (element) {
+                    element.addEventListener('input', function() {
+                        state.currentWeights[cls] = parseFloat(this.value);
+                    });
+                }
+            });
+        }
+
+        function applyAdaptiveWeights() {
+            const method = elements.weightMethod.value;
+            const sensitivity = parseFloat(elements.weightSensitivity.value);
+            
+            if (method === 'adaptive') {
+                Object.keys(state.currentWeights).forEach(cls => {
+                    state.currentWeights[cls] = Math.pow(state.currentWeights[cls], sensitivity);
+                });
+            } else if (method === 'custom') {
+                // Update weights from custom inputs
+                state.classes.forEach(cls => {
+                    const element = document.getElementById(`weight-${cls}`);
+                    if (element) {
+                        state.currentWeights[cls] = parseFloat(element.value);
+                    }
+                });
+            }
+            
+            analyzeData();
+            showNotification('Weights applied successfully!', 'success');
+        }
+
+        function optimizeWeights() {
+            // Simulate optimization process
+            showNotification('Optimizing weights...', 'success');
+            
+            // Animate metrics improvement
+            const metrics = ['precision', 'recall', 'f1'];
+            metrics.forEach(metric => {
+                const current = parseFloat(elements[metric].textContent) || 0.7;
+                const target = Math.min(0.95, current + 0.1 + Math.random() * 0.1);
+                animateMetric(metric, current, target);
+            });
+            
+            // Simulate finding better weights
+            setTimeout(() => {
+                if (state.classes.length > 1) {
+                    const minorityClass = Object.entries(state.classDistribution).reduce((a, b) => a[1] < b[1] ? a : b)[0];
+                    state.currentWeights[minorityClass] = state.currentWeights[minorityClass] * 1.5;
+                    updateWeightControls();
+                    analyzeData();
+                    showNotification('Weights optimized! Minority class weight increased.', 'success');
+                }
+            }, 1500);
+        }
+
+        function animateMetric(metric, start, end) {
+            const duration = 1500;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const value = start + (end - start) * progress;
+                elements[metric].textContent = value.toFixed(3);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function analyzeData() {
+            if (!state.data || state.data.length === 0) {
+                showNotification("Please load a dataset first", 'error');
+                return;
+            }
+            
+            const xFeature = elements.xFeature.value;
+            const yFeature = elements.yFeature.value;
+            const targetFeature = elements.targetFeature.value;
+            
+            if (!xFeature || !yFeature || !targetFeature) {
+                showNotification("Please select X, Y, and Target features", 'error');
+                return;
+            }
+            
+            const xValues = [];
+            const yValues = [];
+            const targetValues = [];
+            
+            state.data.forEach(row => {
+                const xVal = parseFloat(row[xFeature]);
+                const yVal = parseFloat(row[yFeature]);
+                const targetVal = row[targetFeature];
+                
+                if (!isNaN(xVal) && !isNaN(yVal) && targetVal) {
+                    xValues.push(xVal);
+                    yValues.push(yVal);
+                    targetValues.push(targetVal);
+                }
+            });
+            
+            if (xValues.length === 0 || yValues.length === 0 || targetValues.length === 0) {
+                showNotification("Invalid data in selected columns", 'error');
+                return;
+            }
+            
+            // Update class distribution
+            state.classes = [...new Set(targetValues)];
+            state.classDistribution = {};
+            state.classes.forEach(cls => {
+                state.classDistribution[cls] = targetValues.filter(val => val === cls).length;
+            });
+            
+            // Calculate imbalance ratio
+            const counts = Object.values(state.classDistribution);
+            const minCount = Math.min(...counts);
+            const maxCount = Math.max(...counts);
+            const imbalanceRatio = (minCount / maxCount).toFixed(2);
+            elements.imbalanceRatio.textContent = imbalanceRatio;
+            
+            // Update charts
+            updateClassDistributionChart();
+            updateDecisionBoundary(xValues, yValues, targetValues);
+            
+            // Calculate metrics
+            calculateMetrics(targetValues);
+            
+            // Update weight controls
+            updateWeightControls();
+        }
+
+        function updateClassDistributionChart() {
+            state.classDistributionChart.data.labels = state.classes;
+            state.classDistributionChart.data.datasets[0].data = state.classes.map(cls => state.classDistribution[cls]);
+            
+            // Update colors
+            state.classDistributionChart.data.datasets[0].backgroundColor = state.classes.map((cls, i) => getClassColor(i, 0.8));
+            state.classDistributionChart.data.datasets[0].borderColor = state.classes.map((cls, i) => getClassBorderColor(i));
+            
+            state.classDistributionChart.update();
+        }
+
+        function updateDecisionBoundary(xValues, yValues, targetValues) {
+            state.decisionBoundaryChart.data.datasets = [];
+            
+            // Add data points
+            state.classes.forEach((cls, index) => {
+                const classX = [];
+                const classY = [];
+                
+                for (let i = 0; i < targetValues.length; i++) {
+                    if (targetValues[i] === cls) {
+                        classX.push(xValues[i]);
+                        classY.push(yValues[i]);
+                    }
+                }
+                
+                state.decisionBoundaryChart.data.datasets.push({
+                    label: cls,
+                    data: classX.map((x, i) => ({x, y: classY[i]})),
+                    backgroundColor: getClassColor(index),
+                    borderColor: getClassBorderColor(index),
+                    borderWidth: 1,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                });
+            });
+            
+            // Update axes
+            state.decisionBoundaryChart.options.scales.x.title.text = elements.xFeature.value;
+            state.decisionBoundaryChart.options.scales.y.title.text = elements.yFeature.value;
+            
+            // Add decision boundary
+            addDecisionBoundary(xValues, yValues);
+            
+            state.decisionBoundaryChart.update();
+        }
+
+        function addDecisionBoundary(xValues, yValues) {
+            const xMin = Math.min(...xValues);
+            const xMax = Math.max(...xValues);
+            const yMin = Math.min(...yValues);
+            const yMax = Math.max(...yValues);
+            
+            const stepX = (xMax - xMin) / 30;
+            const stepY = (yMax - yMin) / 30;
+            
+            const boundaryPoints = [];
+            for (let x = xMin; x <= xMax; x += stepX) {
+                for (let y = yMin; y <= yMax; y += stepY) {
+                    let classIdx = 0;
+                    if (state.classes.length > 1) {
+                        const normX = (x - xMin) / (xMax - xMin);
+                        const normY = (y - yMin) / (yMax - yMin);
+                        const dist = Math.sqrt(normX * normX + normY * normY);
+                        
+                        if (state.classes.length === 2) {
+                            const threshold = 0.5 * (1 / (state.currentWeights[state.classes[1]] || 1));
+                            classIdx = dist > threshold ? 1 : 0;
+                        } else {
+                            classIdx = Math.min(
+                                Math.floor(dist * state.classes.length * 0.7), 
+                                state.classes.length - 1
+                            );
+                        }
+                    }
+                    
+                    boundaryPoints.push({ x, y, class: classIdx });
+                }
+            }
+            
+            state.classes.forEach((cls, index) => {
+                const classPoints = boundaryPoints.filter(pt => pt.class === index);
+                
+                state.decisionBoundaryChart.data.datasets.push({
+                    label: `${cls} Region`,
+                    data: classPoints.map(pt => ({x: pt.x, y: pt.y})),
+                    backgroundColor: getClassColor(index, 0.15),
+                    borderColor: getClassBorderColor(index, 0.3),
+                    borderWidth: 1,
+                    pointRadius: 2,
+                    showLine: false,
+                    fill: true
+                });
+            });
+        }
+
+        function calculateMetrics(targetValues) {
+            const minorityClass = Object.entries(state.classDistribution).reduce((a, b) => a[1] < b[1] ? a : b)[0];
+            const majorityClass = Object.entries(state.classDistribution).reduce((a, b) => a[1] > b[1] ? a : b)[0];
+            
+            const minorityWeight = state.currentWeights[minorityClass] || 1;
+            const majorityWeight = state.currentWeights[majorityClass] || 1;
+            
+            // Simulated metrics based on weights
+            const precision = Math.min(1, 0.7 + (minorityWeight - 1) * 0.1).toFixed(3);
+            const recall = Math.min(1, 0.6 + (minorityWeight - 1) * 0.15).toFixed(3);
+            const f1 = (2 * precision * recall / (parseFloat(precision) + parseFloat(recall))).toFixed(3);
+            
+            elements.precision.textContent = precision;
+            elements.recall.textContent = recall;
+            elements.f1.textContent = f1;
+        }
+
+        function getClassColor(index, opacity = 1) {
+            const colors = [
+                `rgba(110, 69, 226, ${opacity})`,
+                `rgba(255, 126, 95, ${opacity})`,
+                `rgba(136, 211, 206, ${opacity})`,
+                `rgba(255, 165, 2, ${opacity})`,
+                `rgba(46, 213, 115, ${opacity})`
+            ];
+            return colors[index % colors.length];
+        }
+
+        function getClassBorderColor(index, opacity = 1) {
+            const colors = [
+                `rgba(110, 69, 226, ${opacity})`,
+                `rgba(255, 126, 95, ${opacity})`,
+                `rgba(136, 211, 206, ${opacity})`,
+                `rgba(255, 165, 2, ${opacity})`,
+                `rgba(46, 213, 115, ${opacity})`
+            ];
+            return colors[index % colors.length];
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

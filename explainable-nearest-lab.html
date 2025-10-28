@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explainable k-NN Lab | Imbalanced Data Explorer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6e45e2;
+            --secondary: #88d3ce;
+            --accent: #ff7e5f;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --info: #5352ed;
+            
+            /* Background variables from first code */
+            --color-primary: #4a00e0;
+            --color-primary-light: #8e2de2;
+            --color-secondary: #ff416c;
+            --color-accent: #ff4b2b;
+            --color-accent2: #21d4fd;
+            --color-accent3: #b721ff;
+            --color-accent4: #08aeea;
+            --color-accent5: #2af598;
+            --background-dark: #0f0c29;
+            --background-light: #1a1a3a;
+            --text-light: #f8f9fa;
+            --text-lighter: #d1d1ff;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            --card-shadow-hover: 0 20px 40px rgba(74, 0, 224, 0.5);
+            --transition-base: all 0.4s cubic-bezier(0.39, 0.575, 0.565, 1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+            width: 100%;
+            background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+        }
+
+        /* Quantum Particle Background */
+        .quantum-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: linear-gradient(316deg, 
+                var(--color-primary), 
+                var(--color-secondary), 
+                var(--color-accent), 
+                var(--color-accent2),
+                var(--color-accent3),
+                var(--color-accent4),
+                var(--color-primary-light));
+            background-size: 400% 400%;
+            animation: gradientMove 30s ease infinite;
+            opacity: 0.15;
+            filter: blur(100px);
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* KNN Wave Animation */
+        .knn-waves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            opacity: 0.3;
+        }
+
+        .knn-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+            background-size: 50% 100%;
+            animation: waveMove 25s linear infinite;
+        }
+
+        .knn-wave:nth-child(2) {
+            animation-delay: -5s;
+            animation-duration: 30s;
+            opacity: 0.5;
+            background-size: 40% 80%;
+            bottom: 10%;
+        }
+
+        .knn-wave:nth-child(3) {
+            animation-delay: -2s;
+            animation-duration: 35s;
+            opacity: 0.2;
+            background-size: 60% 120%;
+            bottom: -15%;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Floating Neighbor Dots */
+        .neighbor-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .neighbor-dot {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(5px);
+            opacity: 0.7;
+            animation: floatNeighbor 15s infinite ease-in-out;
+        }
+
+        .neighbor-dot--1 {
+            width: 20px;
+            height: 20px;
+            background: var(--color-primary);
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+
+        .neighbor-dot--2 {
+            width: 30px;
+            height: 30px;
+            background: var(--color-secondary);
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 3s;
+            animation-duration: 25s;
+        }
+
+        .neighbor-dot--3 {
+            width: 15px;
+            height: 15px;
+            background: var(--color-accent);
+            top: 60%;
+            left: 30%;
+            animation-delay: 7s;
+            animation-duration: 18s;
+        }
+
+        .neighbor-dot--4 {
+            width: 25px;
+            height: 25px;
+            background: var(--color-accent2);
+            top: 30%;
+            right: 20%;
+            animation-delay: 5s;
+            animation-duration: 30s;
+        }
+
+        @keyframes floatNeighbor {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(100px, 150px) scale(1.5); }
+            50% { transform: translate(200px, 0) scale(1); }
+            75% { transform: translate(100px, -150px) scale(0.5); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background-color: rgba(25, 32, 51, 0.97);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(74, 0, 224, 0.4);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #f0abfc;
+            text-shadow: 0 2px 18px rgba(33, 27, 67, 0.6), 0 1px 0 #2b267a;
+            margin-bottom: 12px;
+            font-size: 2.5rem;
+            animation: fadeIn 1s ease-out;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .subtitle {
+            color: #a6bafc;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .panel {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .control-panel {
+            flex: 1;
+            background: rgba(34, 38, 72, 0.96);
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            min-width: 350px;
+            max-width: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        
+        .visualization-panel {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            background: #251a39;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .control-group h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--secondary);
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffddb5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        select, input[type="range"], button, input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(110, 69, 226, 0.3);
+            font-size: 1em;
+            background: #201a35;
+            color: #fff6f6;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 126, 95, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #ff5c97 30%, #6a82fb 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: .5px;
+            box-shadow: 0 2px 10px rgba(255, 106, 150, 0.11);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: linear-gradient(90deg, #6a82fb, #ff5c97);
+            box-shadow: 0 6px 24px rgba(255, 128, 171, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .file-upload {
+            border: 2px dashed #6a82fb;
+            background: #2d2443;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #fbe9fc;
+            font-size: 1.05em;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            background: #34294b;
+            transform: translateY(-3px);
+        }
+        
+        .metric-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(95deg, #39274a 0%, #433d6c 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+        }
+        
+        .metric-title {
+            font-size: 0.9em;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffe47b;
+        }
+        
+        .data-info {
+            background: linear-gradient(80deg, #191e36 70%, #261d3b 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #eedcff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sample-btn {
+            margin-bottom: 20px;
+            width: 100%;
+            background: linear-gradient(80deg, #fa709a 0%, #fee140 100%);
+            color: #221a39;
+            font-weight: 700;
+        }
+        
+        .explanation-panel {
+            background: rgba(34, 38, 72, 0.96);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #eedcff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .explanation-panel h3 {
+            color: #50f1de;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-point-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .test-point-input {
+            flex: 1;
+        }
+        
+        /* Dataset Preview Table */
+        .dataset-preview {
+            background: rgba(34, 38, 72, 0.96);
+            padding: 20px;
+            border-radius: 14px;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .dataset-preview h2 {
+            color: #50f1de;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .preview-table-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid #373764;
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #201a35;
+        }
+        
+        .preview-table th {
+            background: #2d2443;
+            color: #f0abfc;
+            padding: 12px 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            border-bottom: 2px solid #373764;
+        }
+        
+        .preview-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #2d2443;
+            color: #f4f5fa;
+        }
+        
+        .preview-table tr:nth-child(even) {
+            background: rgba(45, 36, 67, 0.5);
+        }
+        
+        .preview-table tr:hover {
+            background: rgba(74, 0, 224, 0.2);
+        }
+        
+        .preview-note {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #a6bafc;
+            text-align: center;
+        }
+
+        /* Back to Platform Button */
+        .back-button {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition-base);
+            box-shadow: 0 5px 15px rgba(74, 0, 224, 0.5);
+            z-index: 10;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(74, 0, 224, 0.7);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .manual-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .manual-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background: rgba(34, 38, 72, 0.96);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            animation: modalAppear 0.3s ease forwards;
+        }
+        
+        @keyframes modalAppear {
+            to {
+                transform: scale(1);
+            }
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: var(--accent);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+        
+        .manual-section {
+            margin-bottom: 25px;
+        }
+        
+        .manual-section h2 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .manual-section p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        
+        .manual-section ul, .manual-section ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .manual-section li {
+            margin-bottom: 10px;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+        }
+        
+        .feature-highlight {
+            background: rgba(110, 69, 226, 0.2);
+            padding: 2px 8px;
+            border-radius: 5px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .algorithm-explanation {
+            background: rgba(26, 26, 46, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .class-color {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .class-a { background-color: rgba(110, 69, 226, 1); }
+        .class-b { background-color: rgba(255, 126, 95, 1); }
+        .class-c { background-color: rgba(136, 211, 206, 1); }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted var(--secondary);
+            cursor: help;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: rgba(26, 26, 46, 0.95);
+            color: var(--light);
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9em;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--primary);
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .loading {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 46, 0.8);
+            z-index: 10;
+            border-radius: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--secondary);
+        }
+        
+        .loading.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(136, 211, 206, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid var(--accent);
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 1200px) {
+            .panel {
+                flex-direction: column;
+            }
+            
+            .control-panel {
+                max-width: 100%;
+            }
+            
+            .metric-display {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .metric-display {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .test-point-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .back-button {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="quantum-bg"></div>
+    <div class="knn-waves">
+        <div class="knn-wave"></div>
+        <div class="knn-wave"></div>
+        <div class="knn-wave"></div>
+    </div>
+    <div class="neighbor-dots">
+        <div class="neighbor-dot neighbor-dot--1"></div>
+        <div class="neighbor-dot neighbor-dot--2"></div>
+        <div class="neighbor-dot neighbor-dot--3"></div>
+        <div class="neighbor-dot neighbor-dot--4"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <!-- Back to Platform Button -->
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Platform
+            </a>
+            <h1><i class="fas fa-brain"></i> Explainable k-NN Laboratory</h1>
+            <div class="subtitle">
+                Explore the k-Nearest Neighbors algorithm with interactive visualizations. Understand how it works with balanced and imbalanced datasets, different distance metrics, and weighting methods.
+            </div>
+            <div class="header-actions">
+                <button id="quickStartBtn"><i class="fas fa-bolt"></i> Quick Start</button>
+                <button id="resetBtn"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+        </header>
+        
+        <div class="panel">
+            <div class="control-panel">
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>Processing data...</p>
+                </div>
+                
+                <h3><i class="fas fa-database"></i> Data Source</h3>
+                <button class="sample-btn" id="loadSampleBtn">
+                    <i class="fas fa-vial"></i> Load Sample Dataset
+                </button>
+                
+                <div class="file-upload" id="fileDropZone">
+                    <p><i class="fas fa-cloud-upload-alt"></i> Drag & drop your CSV file</p>
+                    <p>or</p>
+                    <input type="file" id="fileInput" accept=".csv">
+                </div>
+                
+                <div class="control-group">
+                    <h3><i class="fas fa-sliders-h"></i> Feature Selection</h3>
+                    <label for="xFeature"><i class="fas fa-xmark"></i> X Feature:</label>
+                    <select id="xFeature"></select>
+                    
+                    <label for="yFeature"><i class="fas fa-ymark"></i> Y Feature:</label>
+                    <select id="yFeature"></select>
+                    
+                    <label for="targetFeature"><i class="fas fa-bullseye"></i> Target Feature:</label>
+                    <select id="targetFeature"></select>
+                </div>
+                
+                <div class="control-group">
+                    <h3><i class="fas fa-cog"></i> Algorithm Parameters</h3>
+                    <label for="kValue">
+                        <i class="fas fa-hashtag"></i> k Value (Neighbors):
+                        <span class="tooltip">?
+                            <span class="tooltiptext">Number of nearest neighbors to consider for classification</span>
+                        </span>
+                    </label>
+                    <input type="range" id="kValue" min="1" max="15" step="1" value="3">
+                    <span id="kValueDisplay">3</span>
+                    
+                    <label for="distanceMetric">
+                        <i class="fas fa-ruler"></i> Distance Metric:
+                        <span class="tooltip">?
+                            <span class="tooltiptext">Method to calculate distance between points</span>
+                        </span>
+                    </label>
+                    <select id="distanceMetric">
+                        <option value="euclidean">Euclidean</option>
+                        <option value="manhattan">Manhattan</option>
+                        <option value="chebyshev">Chebyshev</option>
+                    </select>
+                    
+                    <label for="weightMethod">
+                        <i class="fas fa-weight"></i> Weighting Method:
+                        <span class="tooltip">?
+                            <span class="tooltiptext">How to weight the votes of neighbors</span>
+                        </span>
+                    </label>
+                    <select id="weightMethod">
+                        <option value="uniform">Uniform</option>
+                        <option value="distance">Distance Weighted</option>
+                        <option value="adaptive">Class Balanced</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <h3><i class="fas fa-crosshairs"></i> Test Point</h3>
+                    <div class="test-point-controls">
+                        <div class="test-point-input">
+                            <label for="testX">X Coordinate:</label>
+                            <input type="number" id="testX" step="0.01" value="1.5">
+                        </div>
+                        <div class="test-point-input">
+                            <label for="testY">Y Coordinate:</label>
+                            <input type="number" id="testY" step="0.01" value="1.5">
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="analyzeBtn"><i class="fas fa-play"></i> Run k-NN Analysis</button>
+                
+                <div class="explanation-panel" id="explanationPanel">
+                    <h3><i class="fas fa-info-circle"></i> k-NN Explanation</h3>
+                    <p>Select features and click "Run k-NN Analysis" to see how the algorithm works.</p>
+                </div>
+                
+                <div class="data-info" id="dataInfo">
+                    <h3><i class="fas fa-table"></i> Dataset Information</h3>
+                    <p>No data loaded</p>
+                </div>
+            </div>
+            
+            <div class="visualization-panel">
+                <div class="chart-container">
+                    <canvas id="decisionBoundaryChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="neighborsChart"></canvas>
+                </div>
+                
+                <div class="metric-display">
+                    <div class="metric-card">
+                        <div class="metric-title">Imbalance Ratio</div>
+                        <div class="metric-value" id="imbalanceRatio">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Predicted Class</div>
+                        <div class="metric-value" id="predictedClass">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Confidence</div>
+                        <div class="metric-value" id="confidence">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Neighbors Used</div>
+                        <div class="metric-value" id="neighborsUsed">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Preview Section -->
+        <div class="dataset-preview" id="datasetPreview" style="display: none;">
+            <h2><i class="fas fa-table"></i> Dataset Preview</h2>
+            <div class="preview-table-container">
+                <table class="preview-table" id="previewTable">
+                    <!-- Table content will be populated by JavaScript -->
+                </table>
+            </div>
+            <div class="preview-note" id="previewNote">
+                Showing first 20 rows of the dataset
+            </div>
+        </div>
+    </div>
+
+    <div class="manual-btn" id="manualBtn">
+        <i class="fas fa-question"></i>
+    </div>
+
+    <div class="modal" id="manualModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h1><i class="fas fa-book"></i> k-NN Laboratory Guide</h1>
+            
+            <div class="manual-section">
+                <h2><span class="step-number">1</span> Introduction to k-NN</h2>
+                <p>The k-Nearest Neighbors (k-NN) algorithm is a simple, supervised machine learning algorithm that can be used for both classification and regression tasks. It works by finding the k closest data points (neighbors) to a given test point and making a prediction based on those neighbors.</p>
+                
+                <div class="algorithm-explanation">
+                    <h3><i class="fas fa-lightbulb"></i> How k-NN Works:</h3>
+                    <ol>
+                        <li>Calculate the distance between the test point and all training points</li>
+                        <li>Select the k points with the smallest distances</li>
+                        <li>For classification: take the majority vote of the neighbors' classes</li>
+                        <li>For regression: take the average of the neighbors' values</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="manual-section">
+                <h2><span class="step-number">2</span> Using This Laboratory</h2>
+                <p>This interactive lab allows you to explore how the k-NN algorithm works with different parameters and datasets.</p>
+                
+                <h3><i class="fas fa-database"></i> Loading Data</h3>
+                <p>You can either load the sample dataset or upload your own CSV file. The data should include:</p>
+                <ul>
+                    <li>At least two numerical features to use as X and Y coordinates</li>
+                    <li>A target feature (class label) for classification</li>
+                </ul>
+                
+                <h3><i class="fas fa-sliders-h"></i> Adjusting Parameters</h3>
+                <p>Experiment with different algorithm parameters:</p>
+                <ul>
+                    <li><span class="feature-highlight">k Value</span>: Number of neighbors to consider</li>
+                    <li><span class="feature-highlight">Distance Metric</span>: How to measure distance between points
+                        <ul>
+                            <li><span class="feature-highlight">Euclidean</span>: Straight-line distance (as the crow flies)</li>
+                            <li><span class="feature-highlight">Manhattan</span>: Distance along axes (like city blocks)</li>
+                            <li><span class="feature-highlight">Chebyshev</span>: Maximum coordinate difference</li>
+                        </ul>
+                    </li>
+                    <li><span class="feature-highlight">Weighting Method</span>: How to weight neighbor votes
+                        <ul>
+                            <li><span class="feature-highlight">Uniform</span>: All neighbors have equal weight</li>
+                            <li><span class="feature-highlight">Distance Weighted</span>: Closer neighbors have more influence</li>
+                            <li><span class="feature-highlight">Class Balanced</span>: Adjust for class imbalance</li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <h3><i class="fas fa-crosshairs"></i> Test Point</h3>
+                <p>Adjust the test point coordinates to see how the algorithm classifies different areas of the feature space.</p>
+            </div>
+            
+            <div class="manual-section">
+                <h2><span class="step-number">3</span> Understanding the Visualizations</h2>
+                
+                <h3><i class="fas fa-chart-scatter"></i> Decision Boundary Chart</h3>
+                <p>This chart shows:</p>
+                <ul>
+                    <li>All data points colored by their class
+                        <ul>
+                            <li><span class="class-color class-a"></span> Class A</li>
+                            <li><span class="class-color class-b"></span> Class B</li>
+                            <li><span class="class-color class-c"></span> Class C (if present)</li>
+                        </ul>
+                    </li>
+                    <li>The test point <i class="fas fa-star" style="color: white;"></i></li>
+                    <li>Background colors showing the decision boundaries</li>
+                </ul>
+                
+                <h3><i class="fas fa-project-diagram"></i> Neighbors Chart</h3>
+                <p>This chart focuses on the test point and its nearest neighbors:</p>
+                <ul>
+                    <li>All data points shown with lower opacity</li>
+                    <li>The k nearest neighbors highlighted with bright colors</li>
+                    <li>Lines connecting the test point to its neighbors</li>
+                    <li>The test point <i class="fas fa-star" style="color: white;"></i></li>
+                </ul>
+                
+                <h3><i class="fas fa-tachometer-alt"></i> Metrics Display</h3>
+                <p>The metrics panel shows key information about the analysis:</p>
+                <ul>
+                    <li><span class="feature-highlight">Imbalance Ratio</span>: Ratio of smallest to largest class (1.0 = balanced)</li>
+                    <li><span class="feature-highlight">Predicted Class</span>: Which class the test point is assigned to</li>
+                    <li><span class="feature-highlight">Confidence</span>: How confident the algorithm is in its prediction</li>
+                    <li><span class="feature-highlight">Neighbors Used</span>: How many neighbors were considered (k value)</li>
+                </ul>
+            </div>
+            
+            <div class="manual-section">
+                <h2><span class="step-number">4</span> Interpreting Results</h2>
+                
+                <h3><i class="fas fa-balance-scale"></i> Dealing with Imbalanced Data</h3>
+                <p>When classes are imbalanced (one class has many more examples than others), k-NN can be biased toward the majority class. The class-balanced weighting method helps address this by giving more weight to neighbors from minority classes.</p>
+                
+                <h3><i class="fas fa-exchange-alt"></i> Effect of Different Parameters</h3>
+                <p>Experiment with different settings to see how they affect the results:</p>
+                <ul>
+                    <li>Small k values lead to more complex decision boundaries (may overfit)</li>
+                    <li>Large k values lead to smoother decision boundaries (may underfit)</li>
+                    <li>Distance weighting gives more influence to closer neighbors</li>
+                    <li>Different distance metrics can significantly change results</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> <span id="notificationText"></span>
+    </div>
+
+    <script>
+        // Enhanced sample dataset with more classes and imbalance
+        const sampleCSV = `feature1,feature2,class
+1.0,1.5,A
+1.2,1.7,A
+1.1,1.6,A
+1.3,1.8,A
+1.4,1.9,A
+1.5,1.4,A
+1.6,1.3,A
+1.7,1.2,A
+1.8,1.1,A
+1.9,1.0,A
+2.0,1.5,A
+2.1,1.6,A
+2.2,1.7,A
+2.3,1.8,A
+2.4,1.9,A
+2.5,2.0,A
+2.6,2.1,A
+2.7,2.2,A
+2.8,2.3,A
+2.9,2.4,A
+3.0,2.5,A
+3.1,2.6,A
+3.2,2.7,A
+3.3,2.8,A
+3.4,2.9,A
+3.5,3.0,A
+4.5,4.5,B
+4.6,4.4,B
+4.7,4.3,B
+4.8,4.2,B
+4.9,4.1,B
+5.0,4.0,B
+5.5,1.5,C
+5.6,1.6,C
+5.7,1.7,C
+5.8,1.8,C
+5.9,1.9,C
+6.0,2.0,C`;
+
+        // DOM Elements
+        const elements = {
+            fileInput: document.getElementById('fileInput'),
+            fileDropZone: document.getElementById('fileDropZone'),
+            xFeature: document.getElementById('xFeature'),
+            yFeature: document.getElementById('yFeature'),
+            targetFeature: document.getElementById('targetFeature'),
+            kValue: document.getElementById('kValue'),
+            kValueDisplay: document.getElementById('kValueDisplay'),
+            distanceMetric: document.getElementById('distanceMetric'),
+            weightMethod: document.getElementById('weightMethod'),
+            testX: document.getElementById('testX'),
+            testY: document.getElementById('testY'),
+            analyzeBtn: document.getElementById('analyzeBtn'),
+            loadSampleBtn: document.getElementById('loadSampleBtn'),
+            dataInfo: document.getElementById('dataInfo'),
+            explanationPanel: document.getElementById('explanationPanel'),
+            imbalanceRatio: document.getElementById('imbalanceRatio'),
+            predictedClass: document.getElementById('predictedClass'),
+            confidence: document.getElementById('confidence'),
+            neighborsUsed: document.getElementById('neighborsUsed'),
+            decisionBoundaryChart: document.getElementById('decisionBoundaryChart'),
+            neighborsChart: document.getElementById('neighborsChart'),
+            manualBtn: document.getElementById('manualBtn'),
+            manualModal: document.getElementById('manualModal'),
+            closeModal: document.getElementById('closeModal'),
+            loadingIndicator: document.getElementById('loadingIndicator'),
+            quickStartBtn: document.getElementById('quickStartBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            notification: document.getElementById('notification'),
+            notificationText: document.getElementById('notificationText'),
+            datasetPreview: document.getElementById('datasetPreview'),
+            previewTable: document.getElementById('previewTable'),
+            previewNote: document.getElementById('previewNote')
+        };
+
+        // Application state
+        const state = {
+            data: null,
+            features: [],
+            target: null,
+            classes: [],
+            classDistribution: {},
+            decisionBoundaryChart: null,
+            neighborsChart: null,
+            testPoint: { x: 1.5, y: 1.5 },
+            neighbors: [],
+            k: 3,
+            distanceMetric: 'euclidean',
+            weightMethod: 'uniform',
+            isCalculating: false
+        };
+
+        // Initialize the application
+        function init() {
+            initCharts();
+            setupEventListeners();
+            showNotification('Welcome to the k-NN Laboratory! Click the ? button for a guide.', 'success');
+        }
+
+        // Initialize Chart.js charts
+        function initCharts() {
+            // Decision Boundary Chart
+            state.decisionBoundaryChart = new Chart(elements.decisionBoundaryChart, {
+                type: 'scatter',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Feature X', color: '#88d3ce' },
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#88d3ce' }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Feature Y', color: '#88d3ce' },
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#88d3ce' }
+                        }
+                    },
+                    plugins: {
+                        title: { 
+                            display: true, 
+                            text: 'Decision Boundary & Test Point', 
+                            color: '#ff7e5f',
+                            font: { size: 16 }
+                        },
+                        legend: { 
+                            position: 'top',
+                            labels: { 
+                                color: '#f8f9fa',
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 46, 0.9)',
+                            titleColor: '#ff7e5f',
+                            bodyColor: '#f8f9fa',
+                            borderColor: '#6e45e2',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `(${context.raw.x.toFixed(2)}, ${context.raw.y.toFixed(2)}) - ${context.dataset.label}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Neighbors Chart
+            state.neighborsChart = new Chart(elements.neighborsChart, {
+                type: 'scatter',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Feature X', color: '#88d3ce' },
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#88d3ce' }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Feature Y', color: '#88d3ce' },
+                            grid: { color: 'rgba(136, 211, 206, 0.1)' },
+                            ticks: { color: '#88d3ce' }
+                        }
+                    },
+                    plugins: {
+                        title: { 
+                            display: true, 
+                            text: 'Nearest Neighbors', 
+                            color: '#ff7e5f',
+                            font: { size: 16 }
+                        },
+                        legend: { 
+                            position: 'top',
+                            labels: { 
+                                color: '#f8f9fa',
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 46, 0.9)',
+                            titleColor: '#ff7e5f',
+                            bodyColor: '#f8f9fa',
+                            borderColor: '#6e45e2',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            elements.fileInput.addEventListener('change', handleFileSelect);
+            elements.fileDropZone.addEventListener('dragover', handleDragOver);
+            elements.fileDropZone.addEventListener('drop', handleDrop);
+            elements.loadSampleBtn.addEventListener('click', loadSampleData);
+            elements.analyzeBtn.addEventListener('click', runKNN);
+            elements.kValue.addEventListener('input', updateKValue);
+            elements.testX.addEventListener('input', updateTestPoint);
+            elements.testY.addEventListener('input', updateTestPoint);
+            elements.distanceMetric.addEventListener('change', updateDistanceMetric);
+            elements.weightMethod.addEventListener('change', updateWeightMethod);
+            elements.manualBtn.addEventListener('click', showManual);
+            elements.closeModal.addEventListener('click', hideManual);
+            elements.quickStartBtn.addEventListener('click', quickStart);
+            elements.resetBtn.addEventListener('click', resetApp);
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === elements.manualModal) {
+                    hideManual();
+                }
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            elements.notificationText.textContent = message;
+            elements.notification.className = 'notification show';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                elements.notification.className = 'notification';
+            }, 5000);
+        }
+
+        // Show manual modal
+        function showManual() {
+            elements.manualModal.classList.add('active');
+        }
+
+        // Hide manual modal
+        function hideManual() {
+            elements.manualModal.classList.remove('active');
+        }
+
+        // Quick start guide
+        function quickStart() {
+            loadSampleData();
+            showManual();
+            showNotification('Sample dataset loaded. Check the manual for a quick guide.', 'success');
+        }
+
+        // Reset application
+        function resetApp() {
+            state.data = null;
+            state.features = [];
+            state.classes = [];
+            state.classDistribution = {};
+            
+            // Reset charts
+            state.decisionBoundaryChart.data = { datasets: [] };
+            state.decisionBoundaryChart.update();
+            state.neighborsChart.data = { datasets: [] };
+            state.neighborsChart.update();
+            
+            // Reset UI elements
+            elements.xFeature.innerHTML = '';
+            elements.yFeature.innerHTML = '';
+            elements.targetFeature.innerHTML = '';
+            elements.dataInfo.innerHTML = '<h3><i class="fas fa-table"></i> Dataset Information</h3><p>No data loaded</p>';
+            elements.explanationPanel.innerHTML = '<h3><i class="fas fa-info-circle"></i> k-NN Explanation</h3><p>Select features and click "Run k-NN Analysis" to see how the algorithm works.</p>';
+            elements.datasetPreview.style.display = 'none';
+            
+            elements.imbalanceRatio.textContent = '-';
+            elements.predictedClass.textContent = '-';
+            elements.confidence.textContent = '-';
+            elements.neighborsUsed.textContent = '-';
+            
+            showNotification('Application has been reset.', 'info');
+        }
+
+        // File handling
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) parseCSV(file);
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            elements.fileDropZone.style.backgroundColor = 'rgba(110, 69, 226, 0.2)';
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            elements.fileDropZone.style.backgroundColor = '';
+            const file = event.dataTransfer.files[0];
+            if (file && file.name.endsWith('.csv')) {
+                elements.fileInput.files = event.dataTransfer.files;
+                parseCSV(file);
+            }
+        }
+
+        function parseCSV(file) {
+            showLoading(true);
+            
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    state.data = results.data.filter(row => {
+                        return Object.values(row).some(val => val !== null && val !== '');
+                    });
+                    
+                    if (state.data.length === 0) {
+                        showNotification('The CSV file appears to be empty or invalid.', 'error');
+                        showLoading(false);
+                        return;
+                    }
+                    
+                    state.features = results.meta.fields;
+                    updateFeatureSelectors();
+                    updateDataInfo();
+                    updateDatasetPreview();
+                    showLoading(false);
+                    showNotification('Dataset loaded successfully!', 'success');
+                },
+                error: function(error) {
+                    showNotification("Error parsing CSV file. Please check the file format.", 'error');
+                    showLoading(false);
+                }
+            });
+        }
+
+        function loadSampleData() {
+            showLoading(true);
+            
+            Papa.parse(sampleCSV, {
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    state.data = results.data.filter(row => row.feature1 && row.feature2 && row.class);
+                    state.features = Object.keys(state.data[0]);
+                    updateFeatureSelectors();
+                    updateDataInfo();
+                    updateDatasetPreview();
+                    
+                    // Auto-select features
+                    elements.xFeature.value = 'feature1';
+                    elements.yFeature.value = 'feature2';
+                    elements.targetFeature.value = 'class';
+                    
+                    showLoading(false);
+                    showNotification('Sample dataset loaded successfully!', 'success');
+                    
+                    // Auto-analyze after a short delay
+                    setTimeout(() => runKNN(), 500);
+                },
+                error: function(error) {
+                    showNotification("Error loading sample data.", 'error');
+                    showLoading(false);
+                }
+            });
+        }
+
+        function showLoading(show) {
+            if (show) {
+                elements.loadingIndicator.classList.add('active');
+                state.isCalculating = true;
+            } else {
+                elements.loadingIndicator.classList.remove('active');
+                state.isCalculating = false;
+            }
+        }
+
+        function updateFeatureSelectors() {
+            elements.xFeature.innerHTML = '';
+            elements.yFeature.innerHTML = '';
+            elements.targetFeature.innerHTML = '';
+            
+            state.features.forEach(feature => {
+                const option = document.createElement('option');
+                option.value = feature;
+                option.textContent = feature;
+                elements.xFeature.appendChild(option.cloneNode(true));
+                elements.yFeature.appendChild(option.cloneNode(true));
+                elements.targetFeature.appendChild(option.cloneNode(true));
+            });
+        }
+
+        function updateDataInfo() {
+            if (!state.data || state.data.length === 0) {
+                elements.dataInfo.innerHTML = '<h3><i class="fas fa-table"></i> Dataset Information</h3><p>No data loaded</p>';
+                return;
+            }
+            
+            const featureCount = state.features.length;
+            const sampleCount = state.data.length;
+            
+            elements.dataInfo.innerHTML = `
+                <h3><i class="fas fa-table"></i> Dataset Information</h3>
+                <p><i class="fas fa-list"></i> Features: ${featureCount}</p>
+                <p><i class="fas fa-database"></i> Samples: ${sampleCount}</p>
+            `;
+        }
+
+        function updateDatasetPreview() {
+            if (!state.data || state.data.length === 0) {
+                elements.datasetPreview.style.display = 'none';
+                return;
+            }
+            
+            // Show the dataset preview section
+            elements.datasetPreview.style.display = 'block';
+            
+            // Clear previous table
+            elements.previewTable.innerHTML = '';
+            
+            // Create table header
+            const headerRow = document.createElement('tr');
+            state.features.forEach(feature => {
+                const th = document.createElement('th');
+                th.textContent = feature;
+                headerRow.appendChild(th);
+            });
+            elements.previewTable.appendChild(headerRow);
+            
+            // Create table rows (limit to first 20 rows for performance)
+            const maxRows = Math.min(20, state.data.length);
+            for (let i = 0; i < maxRows; i++) {
+                const row = document.createElement('tr');
+                state.features.forEach(feature => {
+                    const td = document.createElement('td');
+                    td.textContent = state.data[i][feature] || '';
+                    row.appendChild(td);
+                });
+                elements.previewTable.appendChild(row);
+            }
+            
+            // Update note
+            if (state.data.length > maxRows) {
+                elements.previewNote.textContent = `Showing first ${maxRows} rows of ${state.data.length} total rows`;
+            } else {
+                elements.previewNote.textContent = `Showing all ${state.data.length} rows`;
+            }
+        }
+
+        function updateKValue() {
+            state.k = parseInt(elements.kValue.value);
+            elements.kValueDisplay.textContent = state.k;
+        }
+
+        function updateTestPoint() {
+            state.testPoint = {
+                x: parseFloat(elements.testX.value),
+                y: parseFloat(elements.testY.value)
+            };
+        }
+
+        function updateDistanceMetric() {
+            state.distanceMetric = elements.distanceMetric.value;
+        }
+
+        function updateWeightMethod() {
+            state.weightMethod = elements.weightMethod.value;
+        }
+
+        // Calculate distance between two points
+        function calculateDistance(x1, y1, x2, y2) {
+            if (state.distanceMetric === 'manhattan') {
+                return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+            } else if (state.distanceMetric === 'chebyshev') {
+                return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2));
+            } else { // euclidean
+                return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
+            }
+        }
+
+        // Run k-NN analysis
+        function runKNN() {
+            if (!state.data || state.data.length === 0) {
+                showNotification("Please load a dataset first", 'error');
+                return;
+            }
+            
+            if (state.isCalculating) {
+                showNotification("Please wait for the current calculation to finish", 'info');
+                return;
+            }
+            
+            const xFeature = elements.xFeature.value;
+            const yFeature = elements.yFeature.value;
+            const targetFeature = elements.targetFeature.value;
+            
+            if (!xFeature || !yFeature || !targetFeature) {
+                showNotification("Please select X, Y, and Target features", 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            // Use requestAnimationFrame to allow UI to update before heavy computation
+            requestAnimationFrame(() => {
+                const xValues = [];
+                const yValues = [];
+                const targetValues = [];
+                const points = [];
+                
+                // Extract data points
+                state.data.forEach(row => {
+                    const xVal = parseFloat(row[xFeature]);
+                    const yVal = parseFloat(row[yFeature]);
+                    const targetVal = row[targetFeature];
+                    
+                    if (!isNaN(xVal) && !isNaN(yVal) && targetVal) {
+                        xValues.push(xVal);
+                        yValues.push(yVal);
+                        targetValues.push(targetVal);
+                        points.push({ x: xVal, y: yVal, class: targetVal });
+                    }
+                });
+                
+                if (xValues.length === 0 || yValues.length === 0 || targetValues.length === 0) {
+                    showNotification("Invalid data in selected columns", 'error');
+                    showLoading(false);
+                    return;
+                }
+                
+                // Update class distribution
+                state.classes = [...new Set(targetValues)];
+                state.classDistribution = {};
+                state.classes.forEach(cls => {
+                    state.classDistribution[cls] = targetValues.filter(val => val === cls).length;
+                });
+                
+                // Calculate imbalance ratio
+                const counts = Object.values(state.classDistribution);
+                const minCount = Math.min(...counts);
+                const maxCount = Math.max(...counts);
+                const imbalanceRatio = (minCount / maxCount).toFixed(2);
+                elements.imbalanceRatio.textContent = imbalanceRatio;
+                
+                // Find k nearest neighbors
+                findNearestNeighbors(points, state.testPoint);
+                
+                // Update charts
+                updateDecisionBoundaryChart(points);
+                updateNeighborsChart(points);
+                
+                // Update explanation
+                updateExplanation();
+                
+                showLoading(false);
+                showNotification('Analysis complete!', 'success');
+            });
+        }
+
+        // Find k nearest neighbors to the test point
+        function findNearestNeighbors(points, testPoint) {
+            // Calculate distances to all points
+            const distances = points.map(point => {
+                return {
+                    ...point,
+                    distance: calculateDistance(point.x, point.y, testPoint.x, testPoint.y)
+                };
+            });
+            
+            // Sort by distance
+            distances.sort((a, b) => a.distance - b.distance);
+            
+            // Take k nearest neighbors
+            state.neighbors = distances.slice(0, state.k);
+            
+            // Count class votes with weighting
+            const classVotes = {};
+            state.classes.forEach(cls => classVotes[cls] = 0);
+            
+            let totalWeight = 0;
+            state.neighbors.forEach(neighbor => {
+                let weight = 1; // uniform weighting
+                
+                if (state.weightMethod === 'distance') {
+                    // Inverse distance weighting (avoid division by zero)
+                    weight = neighbor.distance > 0 ? 1 / neighbor.distance : 1000;
+                } else if (state.weightMethod === 'adaptive') {
+                    // Class-balanced weighting
+                    weight = points.length / (state.classes.length * state.classDistribution[neighbor.class]);
+                }
+                
+                classVotes[neighbor.class] += weight;
+                totalWeight += weight;
+            });
+            
+            // Determine predicted class
+            let predictedClass = '';
+            let maxVotes = -1;
+            for (const [cls, votes] of Object.entries(classVotes)) {
+                if (votes > maxVotes) {
+                    maxVotes = votes;
+                    predictedClass = cls;
+                }
+            }
+            
+            // Update UI
+            elements.predictedClass.textContent = predictedClass;
+            elements.confidence.textContent = (maxVotes / totalWeight).toFixed(3);
+            elements.neighborsUsed.textContent = `${state.neighbors.length}/${points.length}`;
+            
+            return predictedClass;
+        }
+
+        function updateDecisionBoundaryChart(points) {
+            // Create a grid for decision boundaries
+            const xValues = points.map(p => p.x);
+            const yValues = points.map(p => p.y);
+            
+            const xMin = Math.min(...xValues) - 0.5;
+            const xMax = Math.max(...xValues) + 0.5;
+            const yMin = Math.min(...yValues) - 0.5;
+            const yMax = Math.max(...yValues) + 0.5;
+            
+            // Generate grid points for background
+            const gridSize = 50;
+            const xStep = (xMax - xMin) / gridSize;
+            const yStep = (yMax - yMin) / gridSize;
+            
+            const backgroundPoints = [];
+            for (let x = xMin; x <= xMax; x += xStep) {
+                for (let y = yMin; y <= yMax; y += yStep) {
+                    // For each grid point, find the predicted class
+                    const gridNeighbors = points.map(point => {
+                        return {
+                            ...point,
+                            distance: calculateDistance(point.x, point.y, x, y)
+                        };
+                    });
+                    
+                    gridNeighbors.sort((a, b) => a.distance - b.distance);
+                    const kNeighbors = gridNeighbors.slice(0, state.k);
+                    
+                    // Count class votes with weighting
+                    const classVotes = {};
+                    state.classes.forEach(cls => classVotes[cls] = 0);
+                    
+                    kNeighbors.forEach(neighbor => {
+                        let weight = 1; // uniform weighting
+                        
+                        if (state.weightMethod === 'distance') {
+                            weight = neighbor.distance > 0 ? 1 / neighbor.distance : 1000;
+                        } else if (state.weightMethod === 'adaptive') {
+                            weight = points.length / (state.classes.length * state.classDistribution[neighbor.class]);
+                        }
+                        
+                        classVotes[neighbor.class] += weight;
+                    });
+                    
+                    // Determine predicted class
+                    let predictedClass = '';
+                    let maxVotes = -1;
+                    for (const [cls, votes] of Object.entries(classVotes)) {
+                        if (votes > maxVotes) {
+                            maxVotes = votes;
+                            predictedClass = cls;
+                        }
+                    }
+                    
+                    backgroundPoints.push({
+                        x: x,
+                        y: y,
+                        class: predictedClass,
+                        opacity: 0.1 + (0.4 * (maxVotes / state.k)) // More opaque for higher confidence
+                    });
+                }
+            }
+            
+            // Clear existing datasets
+            state.decisionBoundaryChart.data.datasets = [];
+            
+            // Add background points (decision boundaries)
+            state.classes.forEach((cls, index) => {
+                const classBackgroundPoints = backgroundPoints.filter(point => point.class === cls);
+                
+                state.decisionBoundaryChart.data.datasets.push({
+                    label: `${cls} Region`,
+                    data: classBackgroundPoints.map(point => ({x: point.x, y: point.y})),
+                    backgroundColor: getClassColor(index, 0.2),
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    showLine: false
+                });
+            });
+            
+            // Add data points
+            state.classes.forEach((cls, index) => {
+                const classPoints = points.filter(point => point.class === cls);
+                
+                state.decisionBoundaryChart.data.datasets.push({
+                    label: cls,
+                    data: classPoints.map(point => ({x: point.x, y: point.y})),
+                    backgroundColor: getClassColor(index),
+                    borderColor: getClassBorderColor(index),
+                    borderWidth: 1,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                });
+            });
+            
+            // Add test point
+            state.decisionBoundaryChart.data.datasets.push({
+                label: 'Test Point',
+                data: [{x: state.testPoint.x, y: state.testPoint.y}],
+                backgroundColor: 'rgba(255, 255, 255, 1)',
+                borderColor: 'rgba(0, 0, 0, 1)',
+                borderWidth: 2,
+                pointRadius: 8,
+                pointHoverRadius: 10,
+                pointStyle: 'star'
+            });
+            
+            // Update axes
+            state.decisionBoundaryChart.options.scales.x.title.text = elements.xFeature.value;
+            state.decisionBoundaryChart.options.scales.y.title.text = elements.yFeature.value;
+            
+            state.decisionBoundaryChart.update();
+        }
+
+        function updateNeighborsChart(points) {
+            state.neighborsChart.data.datasets = [];
+            
+            // Add all points (lightly colored)
+            state.classes.forEach((cls, index) => {
+                const classPoints = points.filter(point => point.class === cls);
+                
+                state.neighborsChart.data.datasets.push({
+                    label: cls,
+                    data: classPoints.map(point => ({x: point.x, y: point.y})),
+                    backgroundColor: getClassColor(index, 0.3),
+                    borderColor: getClassBorderColor(index, 0.5),
+                    borderWidth: 1,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                });
+            });
+            
+            // Add neighbors (brightly colored)
+            state.neighbors.forEach(neighbor => {
+                const classIndex = state.classes.indexOf(neighbor.class);
+                state.neighborsChart.data.datasets.push({
+                    label: `Neighbor (${neighbor.class})`,
+                    data: [{x: neighbor.x, y: neighbor.y}],
+                    backgroundColor: getClassColor(classIndex),
+                    borderColor: getClassBorderColor(classIndex),
+                    borderWidth: 2,
+                    pointRadius: 8,
+                    pointHoverRadius: 10
+                });
+            });
+            
+            // Add test point
+            state.neighborsChart.data.datasets.push({
+                label: 'Test Point',
+                data: [{x: state.testPoint.x, y: state.testPoint.y}],
+                backgroundColor: 'rgba(255, 255, 255, 1)',
+                borderColor: 'rgba(0, 0, 0, 1)',
+                borderWidth: 2,
+                pointRadius: 8,
+                pointHoverRadius: 10,
+                pointStyle: 'star'
+            });
+            
+            // Add lines to neighbors
+            state.neighbors.forEach(neighbor => {
+                state.neighborsChart.data.datasets.push({
+                    label: 'Distance',
+                    data: [
+                        {x: state.testPoint.x, y: state.testPoint.y},
+                        {x: neighbor.x, y: neighbor.y}
+                    ],
+                    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                    borderColor: 'rgba(255, 255, 255, 0.7)',
+                    borderWidth: 1,
+                    pointRadius: 0,
+                    showLine: true,
+                    lineTension: 0
+                });
+            });
+            
+            // Update axes
+            state.neighborsChart.options.scales.x.title.text = elements.xFeature.value;
+            state.neighborsChart.options.scales.y.title.text = elements.yFeature.value;
+            
+            state.neighborsChart.update();
+        }
+
+        function updateExplanation() {
+            let explanation = `<h3><i class="fas fa-info-circle"></i> k-NN Explanation (k=${state.k})</h3>`;
+            
+            explanation += `<p>The algorithm found ${state.neighbors.length} nearest neighbors to the test point at (${state.testPoint.x.toFixed(2)}, ${state.testPoint.y.toFixed(2)}):</p><ul>`;
+            
+            state.neighbors.forEach((neighbor, i) => {
+                explanation += `<li>Neighbor ${i+1}: Class ${neighbor.class}, Distance = ${neighbor.distance.toFixed(2)}</li>`;
+            });
+            
+            explanation += `</ul>`;
+            
+            if (state.weightMethod === 'uniform') {
+                explanation += `<p>Using <strong>uniform weighting</strong>, each neighbor's vote counts equally.</p>`;
+            } else if (state.weightMethod === 'distance') {
+                explanation += `<p>Using <strong>distance weighting</strong>, closer neighbors have more influence on the prediction.</p>`;
+            } else if (state.weightMethod === 'adaptive') {
+                explanation += `<p>Using <strong>class-balanced weighting</strong>, neighbors from minority classes have more influence to address imbalance.</p>`;
+            }
+            
+            explanation += `<p>Predicted class: <strong>${elements.predictedClass.textContent}</strong> with confidence ${elements.confidence.textContent}</p>`;
+            
+            if (parseFloat(elements.imbalanceRatio.textContent) < 0.5) {
+                explanation += `<p><i class="fas fa-exclamation-triangle"></i> <strong>Note:</strong> This dataset is imbalanced (ratio: ${elements.imbalanceRatio.textContent}). Consider using class-balanced weighting for better results.</p>`;
+            }
+            
+            elements.explanationPanel.innerHTML = explanation;
+        }
+
+        function getClassColor(index, opacity = 1) {
+            const colors = [
+                `rgba(110, 69, 226, ${opacity})`,
+                `rgba(255, 126, 95, ${opacity})`,
+                `rgba(136, 211, 206, ${opacity})`,
+                `rgba(255, 165, 2, ${opacity})`,
+                `rgba(46, 213, 115, ${opacity})`,
+                `rgba(83, 82, 237, ${opacity})`
+            ];
+            return colors[index % colors.length];
+        }
+
+        function getClassBorderColor(index, opacity = 1) {
+            const colors = [
+                `rgba(110, 69, 226, ${opacity})`,
+                `rgba(255, 126, 95, ${opacity})`,
+                `rgba(136, 211, 206, ${opacity})`,
+                `rgba(255, 165, 2, ${opacity})`,
+                `rgba(46, 213, 115, ${opacity})`,
+                `rgba(83, 82, 237, ${opacity})`
+            ];
+            return colors[index % colors.length];
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

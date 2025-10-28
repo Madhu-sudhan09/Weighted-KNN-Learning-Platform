@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighted K-Nearest Neighbors Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-primary: #4a00e0;
+            --color-primary-light: #8e2de2;
+            --color-secondary: #ff416c;
+            --color-accent: #ff4b2b;
+            --color-accent2: #21d4fd;
+            --color-accent3: #b721ff;
+            --color-accent4: #08aeea;
+            --color-accent5: #2af598;
+            --background-dark: #0f0c29;
+            --background-light: #1a1a3a;
+            --text-light: #f8f9fa;
+            --text-lighter: #d1d1ff;
+            --card-bg-dark: #16213e;
+            --wrong-color: #ff6b6b;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            --transition-base: all 0.4s cubic-bezier(0.39, 0.575, 0.565, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+            width: 100%;
+        }
+
+        /* Quantum Particle Background */
+        .quantum-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: linear-gradient(316deg, 
+                var(--color-primary), 
+                var(--color-secondary), 
+                var(--color-accent), 
+                var(--color-accent2),
+                var(--color-accent3),
+                var(--color-accent4),
+                var(--color-primary-light));
+            background-size: 400% 400%;
+            animation: gradientMove 30s ease infinite;
+            opacity: 0.15;
+            filter: blur(100px);
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* KNN Wave Animation */
+        .knn-waves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            opacity: 0.3;
+        }
+
+        .knn-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+            background-size: 50% 100%;
+            animation: waveMove 25s linear infinite;
+        }
+
+        .knn-wave:nth-child(2) {
+            animation-delay: -5s;
+            animation-duration: 30s;
+            opacity: 0.5;
+            background-size: 40% 80%;
+            bottom: 10%;
+        }
+
+        .knn-wave:nth-child(3) {
+            animation-delay: -2s;
+            animation-duration: 35s;
+            opacity: 0.2;
+            background-size: 60% 120%;
+            bottom: -15%;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Floating Neighbor Dots */
+        .neighbor-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .neighbor-dot {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(5px);
+            opacity: 0.7;
+            animation: floatNeighbor 15s infinite ease-in-out;
+        }
+
+        .neighbor-dot--1 {
+            width: 20px;
+            height: 20px;
+            background: var(--color-primary);
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+
+        .neighbor-dot--2 {
+            width: 30px;
+            height: 30px;
+            background: var(--color-secondary);
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 3s;
+            animation-duration: 25s;
+        }
+
+        .neighbor-dot--3 {
+            width: 15px;
+            height: 15px;
+            background: var(--color-accent);
+            top: 60%;
+            left: 30%;
+            animation-delay: 7s;
+            animation-duration: 18s;
+        }
+
+        .neighbor-dot--4 {
+            width: 25px;
+            height: 25px;
+            background: var(--color-accent2);
+            top: 30%;
+            right: 20%;
+            animation-delay: 5s;
+            animation-duration: 30s;
+        }
+
+        @keyframes floatNeighbor {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(100px, 150px) scale(1.5); }
+            50% { transform: translate(200px, 0) scale(1); }
+            75% { transform: translate(100px, -150px) scale(0.5); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        header {
+            background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+            color: white;
+            text-align: center;
+            padding: 6rem 1rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(74, 0, 224, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(74, 0, 224, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 65, 108, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(33, 212, 253, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 4.5rem;
+            position: relative;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            text-shadow: 0 0 15px rgba(74, 0, 224, 0.7);
+            line-height: 1.2;
+            padding: 0 1rem;
+            display: inline-block;
+            background: linear-gradient(90deg, 
+                var(--color-primary-light), 
+                var(--color-secondary),
+                var(--color-accent2),
+                var(--color-accent5));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            max-width: 800px;
+            margin: 1.5rem auto 0;
+            font-size: 1.4rem;
+            color: var(--text-lighter);
+            line-height: 1.8;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition-base);
+            box-shadow: 0 5px 15px rgba(74, 0, 224, 0.5);
+            z-index: 10;
+            font-size: 0.9rem;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(74, 0, 224, 0.7);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-container {
+            background: rgba(26, 26, 58, 0.8);
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            margin-top: 1.5rem;
+            transition: all 0.4s ease;
+            transform: translateY(0);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(74, 0, 224, 0.4);
+        }
+
+        .quiz-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(74, 0, 224, 0.6);
+        }
+
+        /* Level Selection Styles */
+        .level-selector {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .level-btn {
+            padding: 0.85rem 1.75rem;
+            margin: 0.75rem;
+            border: 2px solid var(--color-primary);
+            border-radius: 8px;
+            background: var(--card-bg-dark);
+            color: var(--color-primary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 600;
+            min-width: 180px;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-btn:hover {
+            background: var(--color-primary);
+            color: white;
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 7px 14px rgba(106, 90, 205, 0.3);
+        }
+        
+        .level-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .level-btn.active {
+            background: var(--color-primary);
+            color: white;
+        }
+        
+        .level-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .level-btn:focus:not(:active)::after {
+            animation: ripple 0.6s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+        
+        .badge {
+            display: inline-block;
+            background: var(--color-accent3);
+            color: white;
+            padding: 0.3rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .locked-badge {
+            background: var(--wrong-color);
+            animation: none;
+        }
+        
+        .level-description {
+            margin-top: 1.25rem;
+            padding: 1.25rem;
+            background: rgba(74, 0, 224, 0.08);
+            border-radius: 10px;
+            display: none;
+            animation: slideDown 0.4s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .level-card {
+            border: 1px solid rgba(74, 0, 224, 0.2);
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin: 1.25rem 0;
+            transition: all 0.4s ease;
+            background: var(--card-bg-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-card:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 10px 20px rgba(74, 0, 224, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .level-card h3 {
+            margin-top: 0;
+            color: var(--color-primary);
+            font-size: 1.4rem;
+        }
+        
+        .level-card.unlocked {
+            border-left: 5px solid var(--color-accent3);
+        }
+        
+        .level-card.locked {
+            opacity: 0.85;
+        }
+        
+        .level-card.locked:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(74, 0, 224, 0.2);
+        }
+        
+        /* Quiz Content Styles */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .progress-container {
+            margin-bottom: 2.25rem;
+            animation: fadeIn 0.7s ease;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #2a2a3a;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary-light), var(--color-accent3));
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+            position: relative;
+        }
+
+        .progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                to right, 
+                rgba(255,255,255,0.1) 0%, 
+                rgba(255,255,255,0.5) 50%, 
+                rgba(255,255,255,0.1) 100%
+            );
+            background-size: 200% auto;
+            animation: shimmer 1.5s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .question-container {
+            margin-bottom: 2.5rem;
+            min-height: 220px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 1.75rem;
+            line-height: 1.6;
+            font-weight: 500;
+            animation: fadeIn 0.9s ease;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .option {
+            padding: 1.25rem;
+            border: 2px solid rgba(74, 0, 224, 0.4);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            background: var(--card-bg-dark);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .option:hover {
+            border-color: var(--color-primary);
+            background: rgba(74, 0, 224, 0.1);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: var(--color-primary);
+            background: rgba(74, 0, 224, 0.1);
+            box-shadow: 0 4px 8px rgba(74, 0, 224, 0.15);
+        }
+
+        .option.correct {
+            border-color: var(--color-accent3);
+            background: rgba(183, 33, 255, 0.1);
+            animation: correctPulse 0.6s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .option.wrong {
+            border-color: var(--wrong-color);
+            background: rgba(255, 107, 107, 0.1);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin-top: 1.75rem;
+            padding: 1.25rem;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .correct-feedback {
+            background: rgba(183, 33, 255, 0.1);
+            border-left: 4px solid var(--color-accent3);
+        }
+
+        .wrong-feedback {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid var(--wrong-color);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2.5rem;
+            animation: fadeIn 1.1s ease;
+        }
+
+        button {
+            padding: 0.85rem 1.75rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: var(--color-primary);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px rgba(74, 0, 224, 0.2);
+        }
+
+        button:hover {
+            background: #5a1aed;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(74, 0, 224, 0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-container {
+            text-align: center;
+            padding: 2.5rem;
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin: 1.5rem 0;
+            text-shadow: 0 3px 6px rgba(74, 0, 224, 0.2);
+            animation: bounceIn 0.8s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .quiz-icon {
+            margin-bottom: 1.25rem;
+            font-size: 1.75rem;
+            color: var(--color-primary);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .code-block {
+            font-family: 'Fira Code', monospace;
+            background: #2a2a3a;
+            padding: 1.25rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            border-left: 4px solid var(--color-primary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #e6e6e6;
+        }
+
+        /* Streak Counter */
+        .streak-container {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: var(--card-bg-dark);
+            border-radius: 50px;
+            padding: 0.6rem 1.25rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            z-index: 100;
+            animation: slideInRight 0.5s ease;
+            border: 1px solid rgba(74, 0, 224, 0.2);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .streak-count {
+            font-weight: bold;
+            margin-left: 0.5rem;
+            color: var(--color-primary);
+            font-size: 1.1rem;
+        }
+        
+        /* Timer */
+        .timer-container {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            background: var(--card-bg-dark);
+            border-radius: 50px;
+            padding: 0.6rem 1.25rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            z-index: 100;
+            animation: slideInLeft 0.5s ease;
+            border: 1px solid rgba(74, 0, 224, 0.2);
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .timer {
+            font-weight: bold;
+            margin-left: 0.5rem;
+            color: var(--color-primary);
+            font-size: 1.1rem;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background-color: var(--color-primary);
+            top: -10px;
+            z-index: 999;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+        
+        /* Example indicators */
+        .positive-example {
+            color: var(--color-accent3);
+            font-weight: bold;
+        }
+        
+        .negative-example {
+            color: var(--wrong-color);
+            font-weight: bold;
+        }
+        
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(74, 0, 224, 0.2);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+        
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Unlock animation */
+        @keyframes unlock {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .unlock-animation {
+            animation: unlock 0.6s ease;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .quiz-container {
+                padding: 1.5rem;
+            }
+            
+            .level-btn {
+                min-width: 140px;
+                padding: 0.7rem 1.2rem;
+            }
+            
+            .streak-container, .timer-container {
+                top: 15px;
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .question {
+                font-size: 1.15rem;
+            }
+            
+            .back-button {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+            
+            header h1 {
+                font-size: 3rem;
+            }
+            
+            header p {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="quantum-bg"></div>
+    <div class="knn-waves">
+        <div class="knn-wave"></div>
+        <div class="knn-wave"></div>
+        <div class="knn-wave"></div>
+    </div>
+    <div class="neighbor-dots">
+        <div class="neighbor-dot neighbor-dot--1"></div>
+        <div class="neighbor-dot neighbor-dot--2"></div>
+        <div class="neighbor-dot neighbor-dot--3"></div>
+        <div class="neighbor-dot neighbor-dot--4"></div>
+    </div>
+
+    <header>
+        <a href="index.html" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Platform
+        </a>
+        <h1><i class="fas fa-brain"></i> Weighted K-Nearest Neighbors Quiz</h1>
+        <p>Test your knowledge of the Weighted KNN algorithm at different difficulty levels</p>
+    </header>
+
+    <div class="container">
+        <div class="quiz-container">
+            <!-- Level Selection Screen -->
+            <div id="level-selection">
+                <h2><i class="fas fa-chess-board quiz-icon"></i> Weighted K-Nearest Neighbors Quiz</h2>
+                <p>Test your knowledge at different difficulty levels. Complete each level to unlock the next!</p>
+                
+                <div class="level-cards">
+                    <!-- Level 1 Card -->
+                    <div class="level-card unlocked" data-level="1">
+                        <h3>Level 1: Basic Concepts</h3>
+                        <p>Learn the fundamentals of Weighted KNN</p>
+                        <button class="level-btn" data-level="1">
+                            Start <span class="badge">Unlocked</span>
+                        </button>
+                        <div class="level-description">
+                            <p><i class="fas fa-check-circle"></i> Weighted voting principles</p>
+                            <p><i class="fas fa-check-circle"></i> Distance weighting basics</p>
+                            <p><i class="fas fa-check-circle"></i> 5 questions</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Level 2 Card -->
+                    <div class="level-card locked" data-level="2" id="level2-card">
+                        <h3>Level 2: Weight Functions</h3>
+                        <p>Explore different weighting schemes</p>
+                        <button class="level-btn" data-level="2">
+                            Start <span class="badge locked-badge" id="lock-level2">Locked</span>
+                        </button>
+                        <div class="level-description">
+                            <p><i class="fas fa-check-circle"></i> Inverse distance weighting</p>
+                            <p><i class="fas fa-check-circle"></i> Gaussian weighting</p>
+                            <p><i class="fas fa-check-circle"></i> 7 questions</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Level 3 Card -->
+                    <div class="level-card locked" data-level="3" id="level3-card">
+                        <h3>Level 3: Advanced Applications</h3>
+                        <p>Handle complex scenarios and edge cases</p>
+                        <button class="level-btn" data-level="3">
+                            Start <span class="badge locked-badge" id="lock-level3">Locked</span>
+                        </button>
+                        <div class="level-description">
+                            <p><i class="fas fa-check-circle"></i> Imbalanced datasets</p>
+                            <p><i class="fas fa-check-circle"></i> Feature importance</p>
+                            <p><i class="fas fa-check-circle"></i> 8 questions</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Level 4 Card -->
+                    <div class="level-card locked" data-level="4" id="level4-card">
+                        <h3>Level 4: Expert Challenge</h3>
+                        <p>Timed challenges with real-world datasets</p>
+                        <button class="level-btn" data-level="4">
+                            Start <span class="badge locked-badge" id="lock-level4">Locked</span>
+                        </button>
+                        <div class="level-description">
+                            <p><i class="fas fa-check-circle"></i> 60-second timer</p>
+                            <p><i class="fas fa-check-circle"></i> Real-world scenarios</p>
+                            <p><i class="fas fa-check-circle"></i> 10 questions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quiz Content (hidden initially) -->
+            <div id="quiz-content" style="display: none;">
+                <div class="quiz-header">
+                    <h2 id="level-title"><i class="fas fa-question-circle quiz-icon"></i> Weighted KNN Quiz</h2>
+                    <div id="score-display">Question 1 of 5</div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+
+                <div class="question-container" id="question-container">
+                    <div class="question" id="question"></div>
+                    <div class="options" id="options"></div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <div class="controls">
+                    <button id="prev-btn" disabled><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button id="hint-btn"><i class="fas fa-lightbulb"></i> Hint</button>
+                    <button id="next-btn">Next <i class="fas fa-arrow-right"></i></button>
+                    <button id="submit-btn" style="display: none;">Submit Quiz</button>
+                </div>
+            </div>
+
+            <div class="result-container" id="result-container">
+                <h2>Level Complete!</h2>
+                <div class="score" id="final-score"></div>
+                <p id="result-message"></p>
+                <div id="unlock-message" style="margin: 1.5rem 0;"></div>
+                <button id="retry-btn"><i class="fas fa-redo"></i> Try Again</button>
+                <button id="level-select-btn"><i class="fas fa-chess-board"></i> Choose Level</button>
+                <button id="home-btn" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating particles background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Streak Counter -->
+    <div class="streak-container" id="streak-container" style="display: none;">
+        <i class="fas fa-fire" style="color: orange;"></i>
+        <span class="streak-count">0</span>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-container" id="timer-container" style="display: none;">
+        <i class="fas fa-clock" style="color: var(--color-primary);"></i>
+        <span class="timer">60</span>
+    </div>
+
+    <script>
+        // ======================
+        // Quiz Data for Weighted KNN
+        // ======================
+        const levelQuestions = {
+            1: [
+                {
+                    type: "concept",
+                    question: "What is the main difference between standard KNN and Weighted KNN?",
+                    options: [
+                        "Weighted KNN uses distance to determine neighbor importance",
+                        "Weighted KNN requires less computation",
+                        "Weighted KNN works with categorical data only",
+                        "Weighted KNN doesn't require a K value"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN gives <strong>more influence to closer neighbors</strong> based on their distance, while standard KNN treats all neighbors equally.",
+                    hint: "Think about how neighbors contribute to the final prediction"
+                },
+                {
+                    type: "properties",
+                    question: "Which weighting approach is most common in Weighted KNN?",
+                    options: [
+                        "Inverse distance weighting",
+                        "Linear distance weighting",
+                        "Random weighting",
+                        "Equal weighting for all neighbors"
+                    ],
+                    correct: 0,
+                    explanation: "<strong>Inverse distance weighting</strong> is the most common approach, where closer neighbors have greater influence on the prediction.",
+                    hint: "Consider how distance relates to importance"
+                },
+                {
+                    type: "example",
+                    question: "In Weighted KNN, what happens to the influence of a neighbor as its distance increases?",
+                    options: [
+                        "Influence increases",
+                        "Influence decreases",
+                        "Influence remains constant",
+                        "Influence becomes random"
+                    ],
+                    correct: 1,
+                    explanation: "As distance increases, the neighbor's influence <strong>decreases</strong> in Weighted KNN.",
+                    hint: "Think about the relationship between distance and weight"
+                },
+                {
+                    type: "distance",
+                    question: "Which formula represents inverse distance weighting?",
+                    options: [
+                        "weight = 1 / distance",
+                        "weight = distance",
+                        "weight = 1 * distance",
+                        "weight = 1 + distance"
+                    ],
+                    correct: 0,
+                    explanation: "Inverse distance weighting uses <strong>weight = 1 / distance</strong>, giving higher weights to closer points.",
+                    hint: "The name 'inverse' gives a clue about the mathematical operation"
+                },
+                {
+                    type: "characteristics",
+                    question: "When is Weighted KNN particularly beneficial compared to standard KNN?",
+                    options: [
+                        "When there are outliers or noisy data",
+                        "When all neighbors are equally important",
+                        "When computation speed is critical",
+                        "When data has exactly two classes"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN is particularly beneficial <strong>when there are outliers or noisy data</strong> because closer, more reliable neighbors have greater influence.",
+                    hint: "Think about how weighting affects noise sensitivity"
+                }
+            ],
+            2: [
+                {
+                    type: "weighting",
+                    question: "What is a potential issue with inverse distance weighting when distance approaches zero?",
+                    options: [
+                        "Division by zero error",
+                        "Weight becomes negative",
+                        "Weight becomes constant",
+                        "No issues occur"
+                    ],
+                    correct: 0,
+                    explanation: "When distance approaches zero, inverse distance weighting can cause a <strong>division by zero error</strong>, which is typically handled by adding a small constant to the denominator.",
+                    hint: "Think about the mathematical limitation of dividing by very small numbers"
+                },
+                {
+                    type: "distance",
+                    question: "Which weighting function uses a bell-shaped curve to assign weights?",
+                    options: [
+                        "Gaussian weighting",
+                        "Inverse distance weighting",
+                        "Linear weighting",
+                        "Exponential weighting"
+                    ],
+                    correct: 0,
+                    explanation: "<strong>Gaussian weighting</strong> uses a bell-shaped curve, giving highest weights to very close neighbors and smoothly decreasing weights for farther ones.",
+                    hint: "Think about statistical distributions with bell-shaped curves"
+                },
+                {
+                    type: "scenario",
+                    question: "In Weighted KNN regression (predicting continuous values), how is the final prediction typically calculated?",
+                    options: [
+                        "Weighted average of the neighbors' values",
+                        "Median of the neighbors' values",
+                        "Mode of the neighbors' values",
+                        "Sum of the neighbors' values"
+                    ],
+                    correct: 0,
+                    explanation: "In Weighted KNN regression, the prediction is typically a <strong>weighted average</strong> of the neighbors' values, with weights based on distance.",
+                    hint: "Think about how to combine values with different levels of importance"
+                },
+                {
+                    type: "properties",
+                    question: "Which of these is an advantage of Weighted KNN over standard KNN?",
+                    options: [
+                        "Reduced sensitivity to the choice of K",
+                        "Faster computation time",
+                        "Simpler implementation",
+                        "No need to choose a distance metric"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN is generally <strong>less sensitive to the choice of K</strong> because distant neighbors have minimal influence regardless of K value.",
+                    hint: "Think about how weighting affects the impact of each neighbor"
+                },
+                {
+                    type: "example",
+                    question: "If point A has distance 2 and class 0, and point B has distance 1 and class 1, what is the weighted vote for class 1?",
+                    options: [
+                        "1",
+                        "0.5",
+                        "0.75",
+                        "0.25"
+                    ],
+                    correct: 1,
+                    explanation: "Using inverse distance weighting, the weight for class 1 is <strong>1/1 = 1</strong> and for class 0 is <strong>1/2 = 0.5</strong>. The weighted vote for class 1 is 1.",
+                    hint: "Calculate the weights using inverse distance"
+                },
+                {
+                    type: "optimization",
+                    question: "What is the purpose of the 'power' parameter in generalized inverse distance weighting?",
+                    options: [
+                        "To control how quickly weight decreases with distance",
+                        "To set a minimum weight value",
+                        "To determine the number of neighbors",
+                        "To handle categorical variables"
+                    ],
+                    correct: 0,
+                    explanation: "The power parameter <strong>controls how quickly weight decreases with distance</strong>. Higher values make weight decay faster with increasing distance.",
+                    hint: "Think about how exponents affect decay functions"
+                },
+                {
+                    type: "parameters",
+                    question: "Which statement about Weighted KNN is TRUE?",
+                    options: [
+                        "It can handle both classification and regression tasks",
+                        "It requires less memory than standard KNN",
+                        "It always outperforms standard KNN",
+                        "It doesn't require feature scaling"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN <strong>can handle both classification and regression tasks</strong>, similar to standard KNN but with distance-based weighting.",
+                    hint: "Consider the flexibility of the weighted approach"
+                }
+            ],
+            3: [
+                {
+                    type: "limitations",
+                    question: "In what scenario might Weighted KNN perform worse than standard KNN?",
+                    options: [
+                        "When all neighbors are approximately equally distant",
+                        "When there are clear clusters in the data",
+                        "When the data has outliers",
+                        "When features are on different scales"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN might perform worse when <strong>all neighbors are approximately equally distant</strong>, as the weighting provides little benefit but adds complexity.",
+                    hint: "Think about when weighting would make little difference"
+                },
+                {
+                    type: "weighting",
+                    question: "What is the effect of using very small values of K in Weighted KNN?",
+                    options: [
+                        "Increased model variance",
+                        "Increased model bias",
+                        "Decreased computational cost",
+                        "More stable predictions"
+                    ],
+                    correct: 0,
+                    explanation: "Very small values of K in Weighted KNN can lead to <strong>increased model variance</strong> as predictions become sensitive to individual data points.",
+                    hint: "Think about the trade-off between bias and variance"
+                },
+                {
+                    type: "preprocessing",
+                    question: "Why is feature scaling particularly important for Weighted KNN?",
+                    options: [
+                        "Distance calculations are sensitive to feature scales",
+                        "It reduces the number of features needed",
+                        "It allows using categorical variables directly",
+                        "It eliminates the need for parameter tuning"
+                    ],
+                    correct: 0,
+                    explanation: "Feature scaling is crucial because <strong>distance calculations are sensitive to feature scales</strong>, which directly affects the weighting in Weighted KNN.",
+                    hint: "Consider how distance metrics work"
+                },
+                {
+                    type: "boundary",
+                    question: "How does Weighted KNN affect the decision boundary compared to standard KNN?",
+                    options: [
+                        "It creates smoother decision boundaries",
+                        "It creates more complex decision boundaries",
+                        "It creates linear decision boundaries",
+                        "It has no effect on decision boundaries"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN typically creates <strong>smoother decision boundaries</strong> because it reduces the influence of distant or potentially noisy points.",
+                    hint: "Think about how weighting affects the contribution of each point"
+                },
+                {
+                    type: "scenario",
+                    question: "How does Weighted KNN help with imbalanced datasets?",
+                    options: [
+                        "It can give more weight to rare class instances",
+                        "It automatically balances the classes",
+                        "It ignores majority class instances",
+                        "It requires fewer instances from the rare class"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN can help with imbalanced datasets by <strong>giving more weight to rare class instances</strong> when they are close to the query point.",
+                    hint: "Think about how weighting affects class representation"
+                },
+                {
+                    type: "optimization",
+                    question: "What is the purpose of kernel functions in Weighted KNN?",
+                    options: [
+                        "To define how weight changes with distance",
+                        "To transform features into higher dimensions",
+                        "To select the optimal K value",
+                        "To handle missing data"
+                    ],
+                    correct: 0,
+                    explanation: "Kernel functions in Weighted KNN <strong>define how weight changes with distance</strong>, such as Gaussian, Epanechnikov, or triangular kernels.",
+                    hint: "Think about the role of kernel functions in weighting"
+                },
+                {
+                    type: "parameters",
+                    question: "Which technique can help determine the optimal weighting function for a dataset?",
+                    options: [
+                        "Cross-validation",
+                        "Using the default function always",
+                        "Choosing the most complex function",
+                        "Always using inverse distance weighting"
+                    ],
+                    correct: 0,
+                    explanation: "<strong>Cross-validation</strong> is the best approach to determine the optimal weighting function for a specific dataset.",
+                    hint: "Think about empirical evaluation methods"
+                },
+                {
+                    type: "edge-case",
+                    question: "What is a potential drawback of Weighted KNN compared to standard KNN?",
+                    options: [
+                        "Increased computational complexity",
+                        "Inability to handle regression tasks",
+                        "Requirement for perfectly balanced data",
+                        "Sensitivity to the ordering of data points"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN has <strong>increased computational complexity</strong> because it requires additional calculations for weighting each neighbor.",
+                    hint: "Think about the additional steps in the algorithm"
+                }
+            ],
+            4: [
+                {
+                    type: "timed",
+                    question: "Given neighbors at distances [1, 2, 3] with values [5, 10, 15], what is the weighted average using inverse distance weighting?",
+                    options: [
+                        "~7.27",
+                        "10",
+                        "~6.67",
+                        "~8.18"
+                    ],
+                    correct: 0,
+                    explanation: "Weights are [1/1=1, 1/2=0.5, 1/3≈0.33]. Weighted average = (1*5 + 0.5*10 + 0.33*15) / (1 + 0.5 + 0.33) ≈ (5 + 5 + 5) / 1.83 ≈ 15/1.83 ≈ 8.2",
+                    hint: "Calculate weights, then compute weighted average"
+                },
+                {
+                    type: "timed",
+                    question: "Which weighting function would be most appropriate for data with very noisy distances?",
+                    options: [
+                        "Gaussian weighting",
+                        "Inverse distance weighting",
+                        "Linear weighting",
+                        "No weighting (standard KNN)"
+                    ],
+                    correct: 0,
+                    explanation: "<strong>Gaussian weighting</strong> would be most appropriate as it smoothly decreases weights and is less sensitive to small distance variations.",
+                    hint: "Think about which function is most robust to noise"
+                },
+                {
+                    type: "timed",
+                    question: "In Weighted KNN, how does the weight for a neighbor at distance 0.5 compare to one at distance 2 using inverse distance weighting?",
+                    options: [
+                        "4 times higher",
+                        "2 times higher",
+                        "Same weight",
+                        "4 times lower"
+                    ],
+                    correct: 0,
+                    explanation: "Weight ratio = (1/0.5) / (1/2) = 2 / 0.5 = <strong>4 times higher</strong>.",
+                    hint: "Calculate the ratio of weights"
+                },
+                {
+                    type: "timed",
+                    question: "What is the main advantage of using exponential weighting over inverse distance weighting?",
+                    options: [
+                        "More rapid decay of weight with distance",
+                        "Simpler computation",
+                        "Better handling of zero distances",
+                        "No advantage"
+                    ],
+                    correct: 0,
+                    explanation: "Exponential weighting provides <strong>more rapid decay of weight with distance</strong>, which can be beneficial when very close neighbors are most important.",
+                    hint: "Think about the characteristics of exponential decay"
+                },
+                {
+                    type: "timed",
+                    question: "How does Weighted KNN typically handle tie votes in classification?",
+                    options: [
+                        "By considering the weighted votes",
+                        "By always selecting the first class",
+                        "By random selection",
+                        "Ties cannot occur in Weighted KNN"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN handles ties by <strong>considering the weighted votes</strong> rather than simple counts, making ties less likely and resolvable through weights.",
+                    hint: "Think about how weighting affects voting"
+                },
+                {
+                    type: "timed",
+                    question: "Which parameter tuning approach is most important for Weighted KNN?",
+                    options: [
+                        "Both K and the weighting function",
+                        "Only K value",
+                        "Only the weighting function",
+                        "No parameter tuning needed"
+                    ],
+                    correct: 0,
+                    explanation: "It's important to tune <strong>both K and the weighting function</strong> (and its parameters) for optimal performance in Weighted KNN.",
+                    hint: "Consider all the aspects that affect predictions"
+                },
+                {
+                    type: "timed",
+                    question: "In what scenario would you prefer standard KNN over Weighted KNN?",
+                    options: [
+                        "When computational resources are limited",
+                        "When data has many outliers",
+                        "When classes are imbalanced",
+                        "When features are on different scales"
+                    ],
+                    correct: 0,
+                    explanation: "You might prefer standard KNN <strong>when computational resources are limited</strong> as it requires fewer calculations than Weighted KNN.",
+                    hint: "Think about the computational differences"
+                },
+                {
+                    type: "timed",
+                    question: "What is the effect of using a very large power parameter in inverse distance weighting?",
+                    options: [
+                        "Only the very closest neighbors have significant weight",
+                        "All neighbors have nearly equal weight",
+                        "Weights become randomly distributed",
+                        "Distant neighbors have higher weight"
+                    ],
+                    correct: 0,
+                    explanation: "A very large power parameter means <strong>only the very closest neighbors have significant weight</strong>, as weight decays extremely rapidly with distance.",
+                    hint: "Think about how exponents affect decay functions"
+                },
+                {
+                    type: "timed",
+                    question: "How does Weighted KNN handle categorical features in distance calculation?",
+                    options: [
+                        "It requires appropriate distance metrics for categorical data",
+                        "It cannot handle categorical features",
+                        "It automatically one-hot encodes categorical features",
+                        "It treats categorical features as numeric"
+                    ],
+                    correct: 0,
+                    explanation: "Weighted KNN <strong>requires appropriate distance metrics for categorical data</strong>, such as Hamming distance, to properly calculate distances.",
+                    hint: "Think about distance calculation with mixed data types"
+                },
+                {
+                    type: "timed",
+                    question: "What is a key consideration when implementing Weighted KNN for large datasets?",
+                    options: [
+                        "Using efficient data structures for neighbor search",
+                        "Using the simplest weighting function",
+                        "Using a very small K value",
+                        "Using a very large K value"
+                    ],
+                    correct: 0,
+                    explanation: "For large datasets, it's crucial to use <strong>efficient data structures for neighbor search</strong> like KD-trees or ball trees to make Weighted KNN feasible.",
+                    hint: "Think about computational efficiency with large data"
+                }
+            ]
+        }
+
+        // ======================
+        // Quiz State
+        // ======================
+        let currentLevel = 1;
+        let unlockedLevels = [1];
+        let levelScores = {1: 0, 2: 0, 3: 0, 4: 0};
+        let questions = [];
+        let currentQuestion = 0;
+        let selectedOption = null;
+        let score = 0;
+        let userAnswers = [];
+        let streak = 0;
+        let timer = null;
+        let timeLeft = 60;
+
+        // ======================
+        // DOM Elements
+        // ======================
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const progressEl = document.getElementById('progress');
+        const scoreDisplayEl = document.getElementById('score-display');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const quizContentEl = document.getElementById('quiz-content');
+        const resultContainerEl = document.getElementById('result-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const resultMessageEl = document.getElementById('result-message');
+        const unlockMessageEl = document.getElementById('unlock-message');
+        const retryBtn = document.getElementById('retry-btn');
+        const levelSelectBtn = document.getElementById('level-select-btn');
+        const levelSelectionEl = document.getElementById('level-selection');
+        const streakContainerEl = document.getElementById('streak-container');
+        const streakCountEl = document.querySelector('.streak-count');
+        const timerContainerEl = document.getElementById('timer-container');
+        const timerEl = document.querySelector('.timer');
+        const levelTitleEl = document.getElementById('level-title');
+        const particlesEl = document.getElementById('particles');
+
+        // ======================
+        // Quiz Functions
+        // ======================
+        function createParticles() {
+            // Clear existing particles
+            particlesEl.innerHTML = '';
+            
+            // Create 30 particles
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random properties
+                const size = Math.random() * 10 + 5;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 10;
+                const duration = Math.random() * 20 + 10;
+                const opacity = Math.random() * 0.4 + 0.1;
+                
+                // Apply styles
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.bottom = `-${size}px`;
+                particle.style.opacity = opacity;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                particlesEl.appendChild(particle);
+            }
+        }
+
+        function loadLevelSelection() {
+            levelSelectionEl.style.display = 'block';
+            quizContentEl.style.display = 'none';
+            resultContainerEl.style.display = 'none';
+            streakContainerEl.style.display = 'none';
+            timerContainerEl.style.display = 'none';
+            
+            // Create floating particles
+            createParticles();
+            
+            // Update level cards
+            document.querySelectorAll('.level-card').forEach(card => {
+                const level = parseInt(card.dataset.level);
+                if (unlockedLevels.includes(level)) {
+                    card.classList.remove('locked');
+                    card.classList.add('unlocked');
+                    const badge = card.querySelector('.badge');
+                    if (badge) {
+                        badge.textContent = 'Unlocked';
+                        badge.classList.remove('locked-badge');
+                    }
+                    card.querySelector('.level-description').style.display = 'block';
+                } else {
+                    card.classList.add('locked');
+                    card.classList.remove('unlocked');
+                    const badge = card.querySelector('.badge');
+                    if (badge) {
+                        badge.textContent = 'Locked';
+                        badge.classList.add('locked-badge');
+                    }
+                    card.querySelector('.level-description').style.display = 'none';
+                }
+                
+                // Show high score if available
+                if (levelScores[level] > 0) {
+                    // Remove existing score badge if present
+                    const existingBadge = card.querySelector('.score-badge');
+                    if (existingBadge) existingBadge.remove();
+                    
+                    const scoreBadge = document.createElement('span');
+                    scoreBadge.className = 'badge score-badge';
+                    scoreBadge.style.marginLeft = '0.5rem';
+                    scoreBadge.style.background = '#4a00e0';
+                    scoreBadge.textContent = `High: ${levelScores[level]}%`;
+                    card.querySelector('h3').appendChild(scoreBadge);
+                }
+            });
+        }
+
+        function startLevel(level) {
+            if (!unlockedLevels.includes(level)) return;
+            
+            currentLevel = level;
+            questions = [...levelQuestions[level]];
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            streak = 0;
+            
+            levelSelectionEl.style.display = 'none';
+            quizContentEl.style.display = 'block';
+            resultContainerEl.style.display = 'none';
+            
+            // Set level title
+            const levelTitles = {
+                1: "Basic Concepts",
+                2: "Weight Functions",
+                3: "Advanced Applications",
+                4: "Expert Challenge"
+            };
+            levelTitleEl.innerHTML = `<i class="fas fa-${level === 4 ? 'stopwatch' : 'question-circle'} quiz-icon"></i> ${levelTitles[level]}`;
+            
+            // Show streak counter
+            streakContainerEl.style.display = 'flex';
+            updateStreak();
+            
+            // Start timer for expert level
+            if (level === 4) {
+                timeLeft = 60;
+                timerContainerEl.style.display = 'flex';
+                timerEl.textContent = timeLeft;
+                timer = setInterval(() => {
+                    timeLeft--;
+                    timerEl.textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        showResults();
+                    }
+                }, 1000);
+            } else {
+                timerContainerEl.style.display = 'none';
+                if (timer) clearInterval(timer);
+            }
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            questionEl.innerHTML = question.question;
+            optionsEl.innerHTML = '';
+            
+            selectedOption = null;
+            
+            question.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.classList.add('option');
+                optionEl.innerHTML = option;
+                optionEl.dataset.index = index;
+                optionEl.addEventListener('click', selectOption);
+                
+                // Add animation delay based on index
+                optionEl.style.animationDelay = `${index * 0.1}s`;
+                
+                optionsEl.appendChild(optionEl);
+            });
+            
+            progressEl.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            scoreDisplayEl.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Review Answers' : 'Next';
+            submitBtn.style.display = currentQuestion === questions.length - 1 ? 'block' : 'none';
+            nextBtn.style.display = currentQuestion === questions.length - 1 ? 'none' : 'block';
+            
+            feedbackEl.style.display = 'none';
+            feedbackEl.className = 'feedback';
+            feedbackEl.innerHTML = '';
+            
+            // Restore selected answer if already answered
+            if (userAnswers[currentQuestion] !== undefined) {
+                document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+                selectedOption = userAnswers[currentQuestion];
+                showFeedback();
+            }
+        }
+
+        function selectOption(e) {
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            e.target.classList.add('selected');
+            selectedOption = parseInt(e.target.dataset.index);
+            
+            // Add ripple effect
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            e.target.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+            
+            if (userAnswers[currentQuestion] !== undefined) {
+                showFeedback();
+            }
+        }
+
+        function showHint() {
+            if (selectedOption !== null) return;
+            
+            const question = questions[currentQuestion];
+            
+            // Create a more stylish hint popup
+            const hintPopup = document.createElement('div');
+            hintPopup.style.position = 'fixed';
+            hintPopup.style.top = '50%';
+            hintPopup.style.left = '50%';
+            hintPopup.style.transform = 'translate(-50%, -50%)';
+            hintPopup.style.backgroundColor = 'var(--card-bg-dark)';
+            hintPopup.style.padding = '1.5rem';
+            hintPopup.style.borderRadius = '10px';
+            hintPopup.style.boxShadow = '0 10px 25px rgba(0,0,0,0.2)';
+            hintPopup.style.zIndex = '1000';
+            hintPopup.style.maxWidth = '80%';
+            hintPopup.style.width = '400px';
+            hintPopup.style.border = '2px solid var(--color-primary)';
+            hintPopup.style.animation = 'fadeIn 0.3s ease';
+            
+            hintPopup.innerHTML = `
+                <h3 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-lightbulb" style="color: gold;"></i> Hint
+                </h3>
+                <p>${question.hint}</p>
+                <button id="close-hint" style="margin-top: 1rem; background: var(--color-primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer;">
+                    Got it!
+                </button>
+            `;
+            
+            document.body.appendChild(hintPopup);
+            
+            // Add overlay
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.right = '0';
+            overlay.style.bottom = '0';
+            overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+            overlay.style.zIndex = '999';
+            overlay.style.animation = 'fadeIn 0.3s ease';
+            document.body.appendChild(overlay);
+            
+            // Close button
+            document.getElementById('close-hint').addEventListener('click', () => {
+                hintPopup.remove();
+                overlay.remove();
+            });
+        }
+
+        function showFeedback() {
+            const question = questions[currentQuestion];
+            const isCorrect = selectedOption === question.correct;
+            
+            feedbackEl.className = `feedback ${isCorrect ? 'correct-feedback' : 'wrong-feedback'}`;
+            feedbackEl.innerHTML = `
+                <p><strong><i class="fas fa-${isCorrect ? 'check-circle' : 'times-circle'}"></i> ${isCorrect ? 'Correct!' : 'Incorrect'}</strong></p>
+                <p>${question.explanation}</p>
+            `;
+            feedbackEl.style.display = 'block';
+            
+            document.querySelectorAll('.option').forEach((opt, index) => {
+                opt.classList.remove('correct', 'wrong');
+                if (index === question.correct) {
+                    opt.classList.add('correct');
+                } else if (index === selectedOption && !isCorrect) {
+                    opt.classList.add('wrong');
+                }
+            });
+            
+            // Update streak
+            if (isCorrect) {
+                streak++;
+            } else {
+                streak = 0;
+            }
+            updateStreak();
+        }
+
+        function updateStreak() {
+            streakCountEl.textContent = streak;
+            if (streak >= 3) {
+                streakContainerEl.style.background = 'linear-gradient(90deg, #ff8a00, #ff0058)';
+                streakContainerEl.style.animation = 'pulse 1s infinite';
+            } else {
+                streakContainerEl.style.background = '';
+                streakContainerEl.style.animation = 'none';
+            }
+        }
+
+        function nextQuestion() {
+            if (selectedOption === null && userAnswers[currentQuestion] === undefined) {
+                // Shake the options container to indicate selection needed
+                optionsEl.style.animation = 'shake 0.5s ease';
+                setTimeout(() => {
+                    optionsEl.style.animation = 'none';
+                }, 500);
+                return;
+            }
+            
+            if (userAnswers[currentQuestion] === undefined) {
+                userAnswers[currentQuestion] = selectedOption;
+                if (selectedOption === questions[currentQuestion].correct) {
+                    score++;
+                    createConfetti();
+                }
+                showFeedback();
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+                
+                if (userAnswers[currentQuestion] !== undefined) {
+                    document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+                    selectedOption = userAnswers[currentQuestion];
+                    showFeedback();
+                }
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+                
+                if (userAnswers[currentQuestion] !== undefined) {
+                    document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+                    selectedOption = userAnswers[currentQuestion];
+                    showFeedback();
+                }
+            }
+        }
+
+        function showResults() {
+            if (timer) clearInterval(timer);
+            
+            quizContentEl.style.display = 'none';
+            resultContainerEl.style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScoreEl.textContent = `${score}/${questions.length} (${percentage}%)`;
+            
+            // Save high score
+            levelScores[currentLevel] = Math.max(levelScores[currentLevel], percentage);
+            
+            // Set result message
+            if (percentage === 100) {
+                resultMessageEl.innerHTML = `<i class="fas fa-trophy" style="color: gold;"></i> Perfect! You've mastered this level!`;
+                createConfetti(true);
+            } else if (percentage >= 80) {
+                resultMessageEl.innerHTML = `<i class="fas fa-star" style="color: var(--color-accent3);"></i> Excellent work! You understand this material well.`;
+                createConfetti();
+            } else if (percentage >= 60) {
+                resultMessageEl.innerHTML = `<i class="fas fa-thumbs-up" style="color: var(--color-primary);"></i> Good job! Review the questions you missed to improve.`;
+            } else {
+                resultMessageEl.innerHTML = `<i class="fas fa-book" style="color: var(--color-primary);"></i> Keep practicing! Review the Weighted KNN concepts and try again.`;
+            }
+            
+            // Check if unlocked next level
+            if (percentage >= 70 && currentLevel < 4 && !unlockedLevels.includes(currentLevel + 1)) {
+                unlockedLevels.push(currentLevel + 1);
+                unlockMessageEl.innerHTML = `
+                    <div style="background: rgba(183, 33, 255, 0.15); padding: 1.25rem; border-radius: 10px; border-left: 5px solid var(--color-accent3); animation: fadeIn 0.6s ease;">
+                        <p style="margin: 0; display: flex; align-items: center; gap: 0.5rem; font-weight: bold; color: var(--color-accent3);">
+                            <i class="fas fa-lock-open"></i> <strong>Level ${currentLevel + 1} Unlocked!</strong>
+                        </p>
+                        <p style="margin: 0.5rem 0 0 0;">You've scored ${percentage}% on this level and unlocked the next challenge!</p>
+                    </div>
+                `;
+                
+                // Animate the next level card
+                const nextLevelCard = document.querySelector(`.level-card[data-level="${currentLevel + 1}"]`);
+                if (nextLevelCard) {
+                    nextLevelCard.classList.remove('locked');
+                    nextLevelCard.classList.add('unlocked', 'unlock-animation');
+                    const badge = nextLevelCard.querySelector('.badge');
+                    if (badge) {
+                        badge.textContent = 'Unlocked';
+                        badge.classList.remove('locked-badge');
+                    }
+                }
+                
+                createConfetti(true);
+            } else {
+                unlockMessageEl.innerHTML = '';
+            }
+        }
+
+        function createConfetti(isLevelUnlock = false) {
+            const colors = ['#4a00e0', '#8e2de2', '#ff416c', '#21d4fd', '#b721ff', '#2af598'];
+            const count = isLevelUnlock ? 150 : 50;
+            const shapes = ['circle', 'square', 'triangle'];
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // Random properties
+                const size = Math.random() * 12 + 6;
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const left = Math.random() * window.innerWidth;
+                const animationDuration = Math.random() * 3 + 2;
+                
+                // Apply styles
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                confetti.style.left = `${left}px`;
+                confetti.style.backgroundColor = color;
+                
+                // Shape variations
+                if (shape === 'circle') {
+                    confetti.style.borderRadius = '50%';
+                } else if (shape === 'triangle') {
+                    confetti.style.width = '0';
+                    confetti.style.height = '0';
+                    confetti.style.backgroundColor = 'transparent';
+                    confetti.style.borderLeft = `${size/2}px solid transparent`;
+                    confetti.style.borderRight = `${size/2}px solid transparent`;
+                    confetti.style.borderBottom = `${size}px solid ${color}`;
+                }
+                
+                document.body.appendChild(confetti);
+                
+                // Animate
+                confetti.animate([
+                    { top: '-10px', transform: 'rotate(0deg)', opacity: 1 },
+                    { top: window.innerHeight + 'px', transform: 'rotate(360deg)', opacity: 0 }
+                ], {
+                    duration: animationDuration * 1000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.9, 1)'
+                });
+                
+                // Remove after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, animationDuration * 1000);
+            }
+        }
+
+        // ======================
+        // Event Listeners
+        // ======================
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const level = parseInt(btn.dataset.level);
+                startLevel(level);
+            });
+        });
+
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', prevQuestion);
+        submitBtn.addEventListener('click', nextQuestion);
+        hintBtn.addEventListener('click', showHint);
+        retryBtn.addEventListener('click', () => startLevel(currentLevel));
+        levelSelectBtn.addEventListener('click', loadLevelSelection);
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadLevelSelection();
+        });
+    </script>
+</body>
+</html>

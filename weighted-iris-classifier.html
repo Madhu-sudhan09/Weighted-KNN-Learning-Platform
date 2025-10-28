@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iris Classifier with Weighted KNN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #4a00e0;
+      --color-primary-light: #8e2de2;
+      --color-secondary: #ff416c;
+      --color-accent: #ff4b2b;
+      --color-accent2: #21d4fd;
+      --color-accent3: #b721ff;
+      --color-accent4: #08aeea;
+      --color-accent5: #2af598;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 20px 40px rgba(74, 0, 224, 0.5);
+      --transition-base: all 0.4s cubic-bezier(0.39, 0.575, 0.565, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Quantum Particle Background */
+    .quantum-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      background: linear-gradient(316deg, 
+          var(--color-primary), 
+          var(--color-secondary), 
+          var(--color-accent), 
+          var(--color-accent2),
+          var(--color-accent3),
+          var(--color-accent4),
+          var(--color-primary-light));
+      background-size: 400% 400%;
+      animation: gradientMove 30s ease infinite;
+      opacity: 0.15;
+      filter: blur(100px);
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* KNN Wave Animation */
+    .knn-waves {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+      opacity: 0.3;
+    }
+
+    .knn-wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+      background-size: 50% 100%;
+      animation: waveMove 25s linear infinite;
+    }
+
+    .knn-wave:nth-child(2) {
+      animation-delay: -5s;
+      animation-duration: 30s;
+      opacity: 0.5;
+      background-size: 40% 80%;
+      bottom: 10%;
+    }
+
+    .knn-wave:nth-child(3) {
+      animation-delay: -2s;
+      animation-duration: 35s;
+      opacity: 0.2;
+      background-size: 60% 120%;
+      bottom: -15%;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Floating Neighbor Dots */
+    .neighbor-dots {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .neighbor-dot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(5px);
+      opacity: 0.7;
+      animation: floatNeighbor 15s infinite ease-in-out;
+    }
+
+    .neighbor-dot--1 {
+      width: 20px;
+      height: 20px;
+      background: var(--color-primary);
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+      animation-duration: 20s;
+    }
+
+    .neighbor-dot--2 {
+      width: 30px;
+      height: 30px;
+      background: var(--color-secondary);
+      bottom: 10%;
+      right: 10%;
+      animation-delay: 3s;
+      animation-duration: 25s;
+    }
+
+    .neighbor-dot--3 {
+      width: 15px;
+      height: 15px;
+      background: var(--color-accent);
+      top: 60%;
+      left: 30%;
+      animation-delay: 7s;
+      animation-duration: 18s;
+    }
+
+    .neighbor-dot--4 {
+      width: 25px;
+      height: 25px;
+      background: var(--color-accent2);
+      top: 30%;
+      right: 20%;
+      animation-delay: 5s;
+      animation-duration: 30s;
+    }
+
+    @keyframes floatNeighbor {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(100px, 150px) scale(1.5); }
+      50% { transform: translate(200px, 0) scale(1); }
+      75% { transform: translate(100px, -150px) scale(0.5); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      color: white;
+      text-align: center;
+      padding: 2rem 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid rgba(72, 149, 239, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 5px 15px rgba(46, 134, 171, 0.5);
+      z-index: 10;
+      font-size: 0.9rem;
+    }
+
+    .back-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(46, 134, 171, 0.7);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: rgba(26, 43, 58, 0.8);
+      border-radius: 15px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+
+    .input-section, .output-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-section input, .input-section select {
+      padding: 0.75rem;
+      font-size: 1rem;
+      width: 100%;
+      margin: 0.5rem 0;
+      border-radius: 8px;
+      border: 1px solid rgba(46, 134, 171, 0.5);
+      transition: all 0.3s ease;
+      background-color: rgba(10, 25, 41, 0.8);
+      color: var(--text-light);
+    }
+
+    .input-section input:focus, .input-section select:focus {
+      outline: none;
+      border-color: #4facfe;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+    }
+
+    .input-section select:hover {
+      border-color: #4facfe;
+    }
+
+    .output-section {
+      text-align: center;
+    }
+
+    .prediction {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(79, 172, 254, 0.1);
+      border-radius: 8px;
+      border-left: 4px solid #4facfe;
+      transition: all 0.5s ease;
+    }
+
+    .prediction-update {
+      animation: highlight 1.5s ease;
+      background: rgba(76, 175, 80, 0.2);
+    }
+
+    @keyframes highlight {
+      0% { background: rgba(76, 175, 80, 0.2); }
+      100% { background: rgba(79, 172, 254, 0.1); }
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 0.8rem 1.8rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: #e74c3c;
+    }
+
+    .set-selection {
+      margin-top: 1rem;
+      position: relative;
+    }
+
+    /* Iris Icons */
+    .iris-icon {
+      margin-right: 8px;
+      font-size: 1.1em;
+    }
+    .setosa { color: #4caf50; }
+    .versicolor { color: #2196f3; }
+    .virginica { color: #f44336; }
+
+    /* New additional styles */
+    .prediction-details {
+      background-color: rgba(38, 50, 70, 0.8);
+      padding: 1.2rem;
+      border-radius: 10px;
+      margin-top: 1.5rem;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .instructions {
+      background-color: rgba(46, 134, 171, 0.2);
+      padding: 1.2rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      border-left: 4px solid #4facfe;
+    }
+    
+    .reset-btn {
+      background: linear-gradient(90deg, #95a5a6 0%, #bdc3c7 100%);
+      margin-left: 1rem;
+    }
+    
+    .reset-btn:hover {
+      background: linear-gradient(90deg, #7f8c8d 0%, #a1aab0 100%);
+    }
+    
+    .selected-examples {
+      background-color: rgba(255, 171, 0, 0.1);
+      padding: 1.2rem;
+      border-radius: 10px;
+      margin-top: 1.5rem;
+      text-align: left;
+      border-left: 4px solid #ff9800;
+    }
+    
+    .example-item {
+      margin-bottom: 0.5rem;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+    }
+    
+    /* Preset buttons */
+    .presets {
+      display: flex;
+      gap: 10px;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+    
+    .preset-btn {
+      background: rgba(46, 134, 171, 0.3);
+      border: 1px solid rgba(46, 134, 171, 0.5);
+      border-radius: 20px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-light);
+    }
+    
+    .preset-btn:hover {
+      background: rgba(46, 134, 171, 0.5);
+    }
+    
+    /* KNN diagram styles */
+    .knn-diagram {
+      margin: 2rem 0;
+      padding: 1rem;
+      background: rgba(26, 43, 58, 0.9);
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow-x: auto;
+      text-align: center;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+    
+    .knn-diagram h3 {
+      margin-top: 0;
+      color: #4facfe;
+      border-bottom: 1px solid rgba(46, 134, 171, 0.3);
+      padding-bottom: 0.5rem;
+    }
+    
+    .mermaid {
+      min-height: 300px;
+      margin: 0 auto;
+    }
+    
+    /* Node styling for the flowchart */
+    .mermaid .node rect {
+      fill: rgba(46, 134, 171, 0.2);
+      stroke: #4facfe;
+      stroke-width: 2px;
+      rx: 5;
+      ry: 5;
+    }
+    
+    .mermaid .node .label {
+      color: var(--text-light);
+    }
+    
+    .mermaid .edgePath .path {
+      stroke: #4facfe;
+      stroke-width: 2px;
+    }
+    
+    .mermaid .edgeLabel {
+      background: rgba(46, 134, 171, 0.3);
+      color: var(--text-lighter);
+    }
+    
+    /* Species-specific node colors */
+    .mermaid .setosa rect {
+      fill: rgba(76, 175, 80, 0.2);
+      stroke: #4caf50;
+    }
+    
+    .mermaid .versicolor rect {
+      fill: rgba(33, 150, 243, 0.2);
+      stroke: #2196f3;
+    }
+    
+    .mermaid .virginica rect {
+      fill: rgba(244, 67, 54, 0.2);
+      stroke: #f44336;
+    }
+    
+    .mermaid .test-instance rect {
+      fill: rgba(123, 31, 162, 0.2);
+      stroke: #7b1fa2;
+      stroke-width: 3px;
+    }
+    
+    /* KNN Algorithm Box */
+    .algorithm-box {
+      background-color: rgba(38, 50, 70, 0.8);
+      border-left: 4px solid #4facfe;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+    
+    /* Distance visualization */
+    .distance-bar {
+      height: 20px;
+      background: linear-gradient(to right, #4caf50, #ff9800, #f44336);
+      margin: 5px 0;
+      border-radius: 10px;
+      position: relative;
+    }
+    
+    .distance-label {
+      position: absolute;
+      right: 5px;
+      color: white;
+      font-size: 0.8rem;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    /* Tabular dataset styles */
+    .dataset-container {
+      margin: 2rem 0;
+      overflow-x: auto;
+    }
+    
+    .dataset-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(26, 43, 58, 0.8);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .dataset-table th, .dataset-table td {
+      padding: 0.75rem;
+      text-align: center;
+      border: 1px solid rgba(46, 134, 171, 0.3);
+    }
+    
+    .dataset-table th {
+      background: rgba(46, 134, 171, 0.3);
+      font-weight: 600;
+    }
+    
+    .dataset-table tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .setosa-row {
+      border-left: 4px solid #4caf50;
+    }
+    
+    .versicolor-row {
+      border-left: 4px solid #2196f3;
+    }
+    
+    .virginica-row {
+      border-left: 4px solid #f44336;
+    }
+    
+    /* Calculation section styles */
+    .calculation-section {
+      background: rgba(26, 43, 58, 0.8);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+    
+    .calculation-step {
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: rgba(10, 25, 41, 0.5);
+      border-radius: 8px;
+      border-left: 4px solid var(--color-secondary);
+    }
+    
+    .formula {
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    
+    .calculation-detail {
+      margin-top: 0.5rem;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    
+    /* Manual section styles */
+    .manual-section {
+      background: rgba(26, 43, 58, 0.8);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+    
+    .manual-step {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: rgba(10, 25, 41, 0.5);
+      border-radius: 8px;
+    }
+    
+    /* Toggle button for calculations */
+    .toggle-btn {
+      background: linear-gradient(90deg, var(--color-accent3), var(--color-accent4));
+      margin-top: 1rem;
+    }
+    
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+      .container {
+        margin: 1rem;
+        padding: 1rem;
+      }
+      
+      header h1 {
+        font-size: 2rem;
+      }
+      
+      .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+      
+      .reset-btn {
+        margin-left: 0;
+      }
+      
+      .presets {
+        flex-direction: column;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .dataset-container {
+        overflow-x: scroll;
+      }
+      
+      .dataset-table {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background elements -->
+  <div class="quantum-bg"></div>
+  <div class="knn-waves">
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+  </div>
+  <div class="neighbor-dots">
+    <div class="neighbor-dot neighbor-dot--1"></div>
+    <div class="neighbor-dot neighbor-dot--2"></div>
+    <div class="neighbor-dot neighbor-dot--3"></div>
+    <div class="neighbor-dot neighbor-dot--4"></div>
+  </div>
+
+  <header>
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Iris Flower Classifier – Weighted KNN</h1>
+    <p>Classify iris flowers by measurements using <b>Weighted</b> KNN algorithm</p>
+  </header>
+
+  <div class="container">
+    <!-- Manual Section -->
+    <div class="manual-section">
+      <h2><i class="fas fa-book"></i> How Weighted K-Nearest Neighbors Works</h2>
+      <div class="manual-step">
+        <h3>1. What is Weighted KNN?</h3>
+        <p>Weighted K-Nearest Neighbors (KNN) is an enhancement of the standard KNN algorithm that assigns more importance to closer neighbors. Instead of giving each neighbor equal voting power, closer neighbors have more influence on the prediction.</p>
+      </div>
+      <div class="manual-step">
+        <h3>2. How it works</h3>
+        <p>For a new iris flower with unknown species, Weighted KNN:</p>
+        <ul>
+          <li>Calculates the distance between the new flower and all flowers in the training dataset</li>
+          <li>Selects the K flowers that are closest (most similar) to the new flower</li>
+          <li>Assigns weights to each neighbor based on their distance (closer = higher weight)</li>
+          <li>Sums the weighted votes for each species</li>
+          <li>Predicts the species with the highest weighted vote total</li>
+        </ul>
+      </div>
+      <div class="manual-step">
+        <h3>3. Weight Calculation</h3>
+        <p>Weighted KNN uses the inverse of distance to assign weights. The formula is:</p>
+        <div class="formula">
+          weight = 1 / (distance + ε)
+        </div>
+        <p>Where ε is a very small value to prevent division by zero. Closer neighbors (smaller distances) get higher weights.</p>
+      </div>
+      <div class="manual-step">
+        <h3>4. Distance Calculation</h3>
+        <p>Weighted KNN uses Euclidean distance to measure similarity between flowers. The formula is:</p>
+        <div class="formula">
+          distance = √[(sepal_length₁ - sepal_length₂)² + (sepal_width₁ - sepal_width₂)² + (petal_length₁ - petal_length₂)² + (petal_width₁ - petal_width₂)²]
+        </div>
+        <p>Smaller distances indicate more similar flowers.</p>
+      </div>
+    </div>
+
+    <!-- Dataset Section -->
+    <div class="dataset-container">
+      <h2><i class="fas fa-table"></i> Iris Flower Dataset</h2>
+      <p>This is the training dataset we're using to classify new iris flowers:</p>
+      <table class="dataset-table">
+        <thead>
+          <tr>
+            <th>Sepal Length (cm)</th>
+            <th>Sepal Width (cm)</th>
+            <th>Petal Length (cm)</th>
+            <th>Petal Width (cm)</th>
+            <th>Species</th>
+          </tr>
+        </thead>
+        <tbody id="datasetBody">
+          <!-- Dataset will be populated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-section">
+      <h2><i class="fas fa-sliders-h"></i> Classify a New Iris Flower</h2>
+      <div class="instructions">
+        <p><strong>How to use:</strong> Enter measurements of an iris flower and select K value to see how <b>Weighted KNN</b> classifies it (closer neighbors have more influence).</p>
+        
+        <div class="presets">
+          <strong>Quick Presets:</strong>
+          <span class="preset-btn" id="setosa-preset">Setosa Example</span>
+          <span class="preset-btn" id="versicolor-preset">Versicolor Example</span>
+          <span class="preset-btn" id="virginica-preset">Virginica Example</span>
+        </div>
+      </div>
+
+      <div class="set-selection">
+        <label for="sepalLength">Sepal Length:</label>
+        <input type="number" id="sepalLength" step="0.1" min="4" max="8" placeholder="4.0 - 8.0">
+      </div>
+
+      <div class="set-selection">
+        <label for="sepalWidth">Sepal Width:</label>
+        <input type="number" id="sepalWidth" step="0.1" min="2" max="5" placeholder="2.0 - 5.0">
+      </div>
+
+      <div class="set-selection">
+        <label for="petalLength">Petal Length:</label>
+        <input type="number" id="petalLength" step="0.1" min="1" max="7" placeholder="1.0 - 7.0">
+      </div>
+
+      <div class="set-selection">
+        <label for="petalWidth">Petal Width:</label>
+        <input type="number" id="petalWidth" step="0.1" min="0.1" max="2.5" placeholder="0.1 - 2.5">
+      </div>
+
+      <div class="set-selection">
+        <label for="kValue">K Value (Number of Neighbors):</label>
+        <select id="kValue">
+          <option value="1">1 (Most sensitive)</option>
+          <option value="3" selected>3 (Balanced)</option>
+          <option value="5">5 (More stable)</option>
+          <option value="7">7 (Very stable)</option>
+          <option value="9">9 (Most stable)</option>
+        </select>
+      </div>
+
+      <div>
+        <button class="btn" id="classify-btn"><i class="fas fa-search"></i> Classify</button>
+        <button class="btn reset-btn" id="reset-btn"><i class="fas fa-redo"></i> Reset</button>
+        <button class="btn toggle-btn" id="show-calc-btn"><i class="fas fa-calculator"></i> Show Calculations</button>
+      </div>
+    </div>
+
+    <!-- Output Section -->
+    <div class="output-section">
+      <h2><i class="fas fa-results"></i> Classification Results</h2>
+      <h3>Predicted Iris Species:</h3>
+      <p id="prediction" class="prediction">No prediction yet.</p>
+      
+      <!-- Selected examples display -->
+      <div id="nearestNeighbors" class="selected-examples" style="display: none;">
+        <h4><i class="fas fa-list-ul"></i> Nearest Neighbors:</h4>
+        <div id="neighborsList"></div>
+      </div>
+      
+      <!-- Detailed prediction display -->
+      <div id="predictionDetails" class="prediction-details" style="display: none;">
+        <h4><i class="fas fa-chart-bar"></i> Classification Details:</h4>
+        <p id="distanceDetail"></p>
+        <div id="distanceVisualization"></div>
+        <p id="votesDetail"></p>
+      </div>
+
+      <!-- KNN Algorithm Explanation -->
+      <div id="algorithmExplanation" class="algorithm-box" style="display: none;">
+        <h4><i class="fas fa-brain"></i> Weighted KNN Algorithm Steps:</h4>
+        <ol id="algorithmSteps"></ol>
+      </div>
+
+      <!-- Calculation Section (initially hidden) -->
+      <div id="calculationSection" class="calculation-section" style="display: none;">
+        <h3><i class="fas fa-calculator"></i> Step-by-Step Calculations</h3>
+        <div id="calculationSteps"></div>
+      </div>
+
+      <!-- KNN diagram section -->
+      <div id="knnDiagram" class="knn-diagram" style="display: none;">
+        <h3><i class="fas fa-project-diagram"></i> Weighted KNN Algorithm Flow</h3>
+        <div class="mermaid" id="diagramContent"></div>
+      </div>
+
+      <p class="feedback" id="feedback"></p>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Mermaid for flow diagrams
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true,
+        curve: 'basis'
+      },
+      securityLevel: 'loose'
+    });
+
+    // Sample Iris Dataset
+    const irisDataset = [
+      {sepalLength: 5.1, sepalWidth: 3.5, petalLength: 1.4, petalWidth: 0.2, species: 'setosa'},
+      {sepalLength: 4.9, sepalWidth: 3.0, petalLength: 1.4, petalWidth: 0.2, species: 'setosa'},
+      {sepalLength: 4.7, sepalWidth: 3.2, petalLength: 1.3, petalWidth: 0.2, species: 'setosa'},
+      {sepalLength: 5.0, sepalWidth: 3.6, petalLength: 1.4, petalWidth: 0.2, species: 'setosa'},
+      {sepalLength: 5.4, sepalWidth: 3.9, petalLength: 1.7, petalWidth: 0.4, species: 'setosa'},
+      {sepalLength: 7.0, sepalWidth: 3.2, petalLength: 4.7, petalWidth: 1.4, species: 'versicolor'},
+      {sepalLength: 6.4, sepalWidth: 3.2, petalLength: 4.5, petalWidth: 1.5, species: 'versicolor'},
+      {sepalLength: 6.9, sepalWidth: 3.1, petalLength: 4.9, petalWidth: 1.5, species: 'versicolor'},
+      {sepalLength: 5.5, sepalWidth: 2.3, petalLength: 4.0, petalWidth: 1.3, species: 'versicolor'},
+      {sepalLength: 6.5, sepalWidth: 2.8, petalLength: 4.6, petalWidth: 1.5, species: 'versicolor'},
+      {sepalLength: 6.3, sepalWidth: 3.3, petalLength: 6.0, petalWidth: 2.5, species: 'virginica'},
+      {sepalLength: 5.8, sepalWidth: 2.7, petalLength: 5.1, petalWidth: 1.9, species: 'virginica'},
+      {sepalLength: 7.1, sepalWidth: 3.0, petalLength: 5.9, petalWidth: 2.1, species: 'virginica'},
+      {sepalLength: 6.3, sepalWidth: 2.9, petalLength: 5.6, petalWidth: 1.8, species: 'virginica'},
+      {sepalLength: 6.5, sepalWidth: 3.0, petalLength: 5.8, petalWidth: 2.2, species: 'virginica'}
+    ];
+
+    // Weight calculation function for Weighted KNN
+    function getWeight(distance) {
+      const epsilon = 1e-5; // prevents division by zero
+      return 1 / (distance + epsilon);
+    }
+
+    // Populate dataset table
+    function populateDatasetTable() {
+      const datasetBody = document.getElementById("datasetBody");
+      datasetBody.innerHTML = "";
+      
+      irisDataset.forEach(flower => {
+        const row = document.createElement("tr");
+        row.className = `${flower.species}-row`;
+        
+        row.innerHTML = `
+          <td>${flower.sepalLength}</td>
+          <td>${flower.sepalWidth}</td>
+          <td>${flower.petalLength}</td>
+          <td>${flower.petalWidth}</td>
+          <td>${flower.species.charAt(0).toUpperCase() + flower.species.slice(1)}</td>
+        `;
+        
+        datasetBody.appendChild(row);
+      });
+    }
+
+    function classifyIris() {
+      // Get input values
+      const sepalLength = parseFloat(document.getElementById("sepalLength").value);
+      const sepalWidth = parseFloat(document.getElementById("sepalWidth").value);
+      const petalLength = parseFloat(document.getElementById("petalLength").value);
+      const petalWidth = parseFloat(document.getElementById("petalWidth").value);
+      const kValue = parseInt(document.getElementById("kValue").value);
+
+      if (isNaN(sepalLength) || isNaN(sepalWidth) || isNaN(petalLength) || isNaN(petalWidth)) {
+        document.getElementById("feedback").innerText = "Please enter valid measurements for all fields.";
+        return;
+      }
+
+      const testInstance = {sepalLength, sepalWidth, petalLength, petalWidth};
+
+      // Euclidean distances
+      const distances = irisDataset.map(instance => {
+        const distance = Math.sqrt(
+          Math.pow(instance.sepalLength - testInstance.sepalLength, 2) +
+          Math.pow(instance.sepalWidth - testInstance.sepalWidth, 2) +
+          Math.pow(instance.petalLength - testInstance.petalLength, 2) +
+          Math.pow(instance.petalWidth - testInstance.petalWidth, 2)
+        );
+        return {...instance, distance};
+      });
+
+      distances.sort((a, b) => a.distance - b.distance);
+      const nearestNeighbors = distances.slice(0, kValue);
+
+      // Weighted vote tally
+      const weightedVotes = { setosa: 0, versicolor: 0, virginica: 0 };
+      nearestNeighbors.forEach(neighbor => {
+        const weight = getWeight(neighbor.distance);
+        weightedVotes[neighbor.species] += weight;
+      });
+
+      // Prediction: highest weighted vote
+      let prediction = '';
+      let maxWeight = -1;
+      for (const species in weightedVotes) {
+        if (weightedVotes[species] > maxWeight) {
+          maxWeight = weightedVotes[species];
+          prediction = species;
+        }
+      }
+
+      showPrediction(prediction, weightedVotes, kValue);
+      showNearestNeighbors(nearestNeighbors);
+      showPredictionDetails(testInstance, nearestNeighbors, weightedVotes);
+      showAlgorithmSteps(testInstance, nearestNeighbors, weightedVotes, prediction, kValue);
+      showCalculationSteps(testInstance, nearestNeighbors, weightedVotes, prediction);
+      showKnnDiagram(testInstance, nearestNeighbors, prediction);
+    }
+
+    function getSpeciesIcon(species) {
+      if (species === 'setosa') return '<i class="fas fa-leaf iris-icon setosa"></i>';
+      if (species === 'versicolor') return '<i class="fas fa-leaf iris-icon versicolor"></i>';
+      if (species === 'virginica') return '<i class="fas fa-leaf iris-icon virginica"></i>';
+      return '<i class="fas fa-question iris-icon"></i>';
+    }
+
+    function showPrediction(prediction, weightedVotes, k) {
+      const predictionElement = document.getElementById("prediction");
+      const capitalizedPrediction = prediction.charAt(0).toUpperCase() + prediction.slice(1);
+      const icon = getSpeciesIcon(prediction);
+
+      predictionElement.innerHTML = `${icon} ${capitalizedPrediction}`;
+      predictionElement.classList.add("prediction-update");
+      setTimeout(() => { predictionElement.classList.remove("prediction-update"); }, 1500);
+
+      document.getElementById("feedback").innerText = `Prediction by weighted voting among ${k} nearest neighbors`;
+    }
+
+    function showNearestNeighbors(neighbors) {
+      const neighborsDiv = document.getElementById("nearestNeighbors");
+      const neighborsList = document.getElementById("neighborsList");
+
+      neighborsDiv.style.display = "block";
+      neighborsList.innerHTML = "";
+
+      neighbors.forEach((neighbor, index) => {
+        const neighborDiv = document.createElement("div");
+        neighborDiv.className = "example-item";
+        const icon = getSpeciesIcon(neighbor.species);
+        neighborDiv.innerHTML = `
+          <strong>#${index + 1} (Distance: ${neighbor.distance.toFixed(2)}, Weight: ${getWeight(neighbor.distance).toFixed(4)})</strong>
+          ${icon} ${neighbor.species.charAt(0).toUpperCase() + neighbor.species.slice(1)}<br>
+          Sepal: ${neighbor.sepalLength}cm × ${neighbor.sepalWidth}cm,
+          Petal: ${neighbor.petalLength}cm × ${neighbor.petalWidth}cm
+        `;
+        neighborsList.appendChild(neighborDiv);
+      });
+    }
+
+    function showPredictionDetails(testInstance, neighbors, weightedVotes) {
+      const detailsDiv = document.getElementById("predictionDetails");
+      const distanceDetail = document.getElementById("distanceDetail");
+      const distanceVisualization = document.getElementById("distanceVisualization");
+      const votesDetail = document.getElementById("votesDetail");
+
+      detailsDiv.style.display = "block";
+      distanceDetail.innerHTML = `
+        <strong>Distances:</strong> Ranges from ${neighbors[0].distance.toFixed(2)} (closest) 
+        to ${neighbors[neighbors.length-1].distance.toFixed(2)} (farthest in K)
+      `;
+
+      distanceVisualization.innerHTML = "";
+      neighbors.forEach(neighbor => {
+        const maxDistance = neighbors[neighbors.length-1].distance;
+        const widthPercent = (neighbor.distance / maxDistance) * 100;
+        const barDiv = document.createElement("div");
+        barDiv.className = "distance-bar";
+        barDiv.style.width = `${widthPercent}%`;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "distance-label";
+        labelSpan.textContent = neighbor.distance.toFixed(2);
+
+        barDiv.appendChild(labelSpan);
+        distanceVisualization.appendChild(barDiv);
+      });
+
+      votesDetail.innerHTML = `
+        <strong>Weighted Votes:</strong> 
+        <span style="color:#4caf50">Setosa (${weightedVotes.setosa.toFixed(4)})</span>, 
+        <span style="color:#2196f3">Versicolor (${weightedVotes.versicolor.toFixed(4)})</span>, 
+        <span style="color:#f44336">Virginica (${weightedVotes.virginica.toFixed(4)})</span>
+      `;
+    }
+
+    function showAlgorithmSteps(testInstance, neighbors, weightedVotes, prediction, kValue) {
+      const algorithmDiv = document.getElementById("algorithmExplanation");
+      const stepsList = document.getElementById("algorithmSteps");
+
+      algorithmDiv.style.display = "block";
+      stepsList.innerHTML = "";
+
+      const steps = [
+        "1. Load the iris dataset with known classifications",
+        "2. Calculate Euclidean distance between test instance and all training examples",
+        "3. Sort all examples by distance to test instance",
+        `4. Select K=${neighbors.length} nearest neighbors`,
+        "5. For each neighbor, calculate weight = 1 / (distance + ε)",
+        "6. For each species, sum weighted votes from neighbors",
+        `7. Predict the majority weighted class: <b>${prediction.charAt(0).toUpperCase() + prediction.slice(1)} (${weightedVotes[prediction].toFixed(4)} weighted votes)</b>`
+      ];
+
+      steps.forEach(step => {
+        const li = document.createElement("li");
+        li.innerHTML = step;
+        stepsList.appendChild(li);
+      });
+    }
+
+    function showCalculationSteps(testInstance, neighbors, weightedVotes, prediction) {
+      const calculationSection = document.getElementById("calculationSection");
+      const calculationSteps = document.getElementById("calculationSteps");
+      
+      calculationSteps.innerHTML = "";
+      
+      // Step 1: Formula
+      const formulaStep = document.createElement("div");
+      formulaStep.className = "calculation-step";
+      formulaStep.innerHTML = `
+        <h4>Step 1: Euclidean Distance Formula</h4>
+        <div class="formula">
+          distance = √[(sepal_length₁ - sepal_length₂)² + (sepal_width₁ - sepal_width₂)² + (petal_length₁ - petal_length₂)² + (petal_width₁ - petal_width₂)²]
+        </div>
+        <p>This formula calculates the straight-line distance between two points in 4-dimensional space (our four measurements).</p>
+      `;
+      calculationSteps.appendChild(formulaStep);
+      
+      // Step 2: Distance calculations for each neighbor
+      const distanceStep = document.createElement("div");
+      distanceStep.className = "calculation-step";
+      
+      let distanceDetails = "<h4>Step 2: Calculate Distances to Each Training Example</h4>";
+      distanceDetails += `<p>For our test instance (Sepal: ${testInstance.sepalLength}×${testInstance.sepalWidth}, Petal: ${testInstance.petalLength}×${testInstance.petalWidth}):</p>`;
+      
+      // Show calculations for the first 3 neighbors
+      for (let i = 0; i < Math.min(3, neighbors.length); i++) {
+        const neighbor = neighbors[i];
+        distanceDetails += `
+          <div class="calculation-detail">
+            <strong>To ${neighbor.species} (${neighbor.sepalLength}, ${neighbor.sepalWidth}, ${neighbor.petalLength}, ${neighbor.petalWidth}):</strong><br>
+            distance = √[(${testInstance.sepalLength} - ${neighbor.sepalLength})² + (${testInstance.sepalWidth} - ${neighbor.sepalWidth})² + (${testInstance.petalLength} - ${neighbor.petalLength})² + (${testInstance.petalWidth} - ${neighbor.petalWidth})²]<br>
+            = √[(${(testInstance.sepalLength - neighbor.sepalLength).toFixed(2)})² + (${(testInstance.sepalWidth - neighbor.sepalWidth).toFixed(2)})² + (${(testInstance.petalLength - neighbor.petalLength).toFixed(2)})² + (${(testInstance.petalWidth - neighbor.petalWidth).toFixed(2)})²]<br>
+            = √[${Math.pow(testInstance.sepalLength - neighbor.sepalLength, 2).toFixed(2)} + ${Math.pow(testInstance.sepalWidth - neighbor.sepalWidth, 2).toFixed(2)} + ${Math.pow(testInstance.petalLength - neighbor.petalLength, 2).toFixed(2)} + ${Math.pow(testInstance.petalWidth - neighbor.petalWidth, 2).toFixed(2)}]<br>
+            = √[${(Math.pow(testInstance.sepalLength - neighbor.sepalLength, 2) + Math.pow(testInstance.sepalWidth - neighbor.sepalWidth, 2) + Math.pow(testInstance.petalLength - neighbor.petalLength, 2) + Math.pow(testInstance.petalWidth - neighbor.petalWidth, 2)).toFixed(2)}]<br>
+            = ${neighbor.distance.toFixed(2)}
+          </div>
+        `;
+      }
+      
+      distanceStep.innerHTML = distanceDetails;
+      calculationSteps.appendChild(distanceStep);
+      
+      // Step 3: Weight calculation
+      const weightStep = document.createElement("div");
+      weightStep.className = "calculation-step";
+      
+      let weightDetails = `<h4>Step 3: Calculate Weights for Each Neighbor</h4>`;
+      weightDetails += `<p>We use the formula: weight = 1 / (distance + ε), where ε is a very small value (1e-5) to prevent division by zero.</p>`;
+      
+      // Show weight calculations for the first 3 neighbors
+      for (let i = 0; i < Math.min(3, neighbors.length); i++) {
+        const neighbor = neighbors[i];
+        const weight = getWeight(neighbor.distance);
+        weightDetails += `
+          <div class="calculation-detail">
+            <strong>Neighbor #${i+1} (${neighbor.species}, distance: ${neighbor.distance.toFixed(2)}):</strong><br>
+            weight = 1 / (${neighbor.distance.toFixed(2)} + 0.00001)<br>
+            = 1 / ${(neighbor.distance + 0.00001).toFixed(5)}<br>
+            = ${weight.toFixed(4)}
+          </div>
+        `;
+      }
+      
+      weightStep.innerHTML = weightDetails;
+      calculationSteps.appendChild(weightStep);
+      
+      // Step 4: Weighted voting
+      const votingStep = document.createElement("div");
+      votingStep.className = "calculation-step";
+      
+      let votingDetails = `<h4>Step 4: Sum Weighted Votes for Each Species</h4>`;
+      votingDetails += `<p>Among the ${neighbors.length} closest flowers:</p>`;
+      
+      for (const species in weightedVotes) {
+        votingDetails += `<div class="calculation-detail">`;
+        votingDetails += `<strong>${species.charAt(0).toUpperCase() + species.slice(1)}:</strong> `;
+        
+        const speciesNeighbors = neighbors.filter(n => n.species === species);
+        if (speciesNeighbors.length > 0) {
+          votingDetails += speciesNeighbors.map(n => getWeight(n.distance).toFixed(4)).join(' + ');
+          votingDetails += ` = ${weightedVotes[species].toFixed(4)}`;
+        } else {
+          votingDetails += `0 (no neighbors of this species)`;
+        }
+        
+        votingDetails += `</div>`;
+      }
+      
+      votingDetails += `<p>Since ${prediction} has the highest weighted vote total (${weightedVotes[prediction].toFixed(4)}), we predict the flower is ${prediction}.</p>`;
+      
+      votingStep.innerHTML = votingDetails;
+      calculationSteps.appendChild(votingStep);
+    }
+
+    function showKnnDiagram(testInstance, neighbors, prediction) {
+      const knnDiv = document.getElementById("knnDiagram");
+      const diagramContent = document.getElementById("diagramContent");
+      
+      knnDiv.style.display = "block";
+      
+      // Generate Mermaid flowchart code
+      let diagramCode = `flowchart TD
+        A["Test Instance\\nSepal: ${testInstance.sepalLength.toFixed(1)}×${testInstance.sepalWidth.toFixed(1)}\\nPetal: ${testInstance.petalLength.toFixed(1)}×${testInstance.petalWidth.toFixed(1)}"]:::test-instance
+        A --> B["Calculate Distances\\nto All Training Examples"]
+        B --> C["Sort Examples\\nby Distance"]
+        C --> D["Select Top ${neighbors.length}\\nNearest Neighbors"]
+        D --> E["Calculate Weighted Votes\\n(weight = 1/(distance+ε))"]
+        E --> F["Predict: ${prediction.charAt(0).toUpperCase() + prediction.slice(1)}"]:::${prediction}`;
+      
+      // Add neighbors to the diagram
+      diagramCode += `\nsubgraph Nearest_Neighbors[Nearest Neighbors]`;
+      
+      neighbors.forEach((neighbor, index) => {
+        const speciesClass = neighbor.species.toLowerCase();
+        diagramCode += `
+        N${index+1}["${neighbor.species.charAt(0).toUpperCase() + neighbor.species.slice(1)}\\nDistance: ${neighbor.distance.toFixed(2)}\\nWeight: ${getWeight(neighbor.distance).toFixed(4)}"]:::${speciesClass}`;
+      });
+      
+      diagramCode += `\nend`;
+      
+      // Connect the neighbors to the counting step
+      diagramCode += `\nD --> Nearest_Neighbors`;
+      diagramCode += `\nNearest_Neighbors --> E`;
+      
+      // Add styling classes
+      diagramCode += `\nclassDef test-instance fill:#ede7f6,stroke:#4facfe,stroke-width:3px`;
+      diagramCode += `\nclassDef setosa fill:#e8f5e9,stroke:#4caf50`;
+      diagramCode += `\nclassDef versicolor fill:#e3f2fd,stroke:#2196f3`;
+      diagramCode += `\nclassDef virginica fill:#ffebee,stroke:#f44336`;
+      
+      // Clear previous diagram and render new one
+      diagramContent.innerHTML = '';
+      const newDiagramElement = document.createElement('div');
+      newDiagramElement.className = 'mermaid';
+      newDiagramElement.innerHTML = diagramCode;
+      diagramContent.appendChild(newDiagramElement);
+      
+      // Render the diagram
+      mermaid.init(undefined, '.mermaid', () => {
+        // After rendering, we can add some interactivity
+        const svg = diagramContent.querySelector('svg');
+        if (svg) {
+          svg.style.maxWidth = '100%';
+          svg.style.height = 'auto';
+        }
+      });
+    }
+    
+    function resetInputs() {
+      document.getElementById("sepalLength").value = "";
+      document.getElementById("sepalWidth").value = "";
+      document.getElementById("petalLength").value = "";
+      document.getElementById("petalWidth").value = "";
+      document.getElementById("kValue").selectedIndex = 1;
+      document.getElementById("prediction").innerText = "No prediction yet.";
+      document.getElementById("feedback").innerText = "";
+      document.getElementById("predictionDetails").style.display = "none";
+      document.getElementById("nearestNeighbors").style.display = "none";
+      document.getElementById("knnDiagram").style.display = "none";
+      document.getElementById("algorithmExplanation").style.display = "none";
+      document.getElementById("calculationSection").style.display = "none";
+    }
+    
+    function toggleCalculations() {
+      const calculationSection = document.getElementById("calculationSection");
+      const showCalcBtn = document.getElementById("show-calc-btn");
+      
+      if (calculationSection.style.display === "none") {
+        calculationSection.style.display = "block";
+        showCalcBtn.innerHTML = '<i class="fas fa-calculator"></i> Hide Calculations';
+      } else {
+        calculationSection.style.display = "none";
+        showCalcBtn.innerHTML = '<i class="fas fa-calculator"></i> Show Calculations';
+      }
+    }
+    
+    // Preset loading functions
+    function loadPreset(presetNum) {
+      resetInputs();
+      
+      switch(presetNum) {
+        case 1: // Setosa
+          document.getElementById("sepalLength").value = "5.0";
+          document.getElementById("sepalWidth").value = "3.4";
+          document.getElementById("petalLength").value = "1.5";
+          document.getElementById("petalWidth").value = "0.2";
+          break;
+        case 2: // Versicolor
+          document.getElementById("sepalLength").value = "6.0";
+          document.getElementById("sepalWidth").value = "2.7";
+          document.getElementById("petalLength").value = "4.5";
+          document.getElementById("petalWidth").value = "1.5";
+          break;
+        case 3: // Virginica
+          document.getElementById("sepalLength").value = "6.5";
+          document.getElementById("sepalWidth").value = "3.0";
+          document.getElementById("petalLength").value = "5.8";
+          document.getElementById("petalWidth").value = "2.2";
+          break;
+      }
+      
+      classifyIris();
+    }
+
+    // Add event listeners when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      // Populate the dataset table
+      populateDatasetTable();
+      
+      // Add event listener to the Classify button
+      document.getElementById('classify-btn').addEventListener('click', classifyIris);
+      
+      // Add event listener to the Reset button
+      document.getElementById('reset-btn').addEventListener('click', resetInputs);
+      
+      // Add event listener to the Show Calculations button
+      document.getElementById('show-calc-btn').addEventListener('click', toggleCalculations);
+      
+      // Add event listeners to the preset buttons
+      document.getElementById('setosa-preset').addEventListener('click', function() {
+        loadPreset(1);
+      });
+      
+      document.getElementById('versicolor-preset').addEventListener('click', function() {
+        loadPreset(2);
+      });
+      
+      document.getElementById('virginica-preset').addEventListener('click', function() {
+        loadPreset(3);
+      });
+
+      // Add event listener for Enter key in input fields
+      const inputs = document.querySelectorAll('input');
+      inputs.forEach(input => {
+        input.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            classifyIris();
+          }
+        });
+      });
+    });
+  </script>
+</body>  
+</html>

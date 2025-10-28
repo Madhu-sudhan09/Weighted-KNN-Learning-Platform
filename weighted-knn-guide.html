@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weighted K-Nearest Neighbors Algorithm - Complete Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --color-primary: #2E86AB;
+      --color-primary-light: #A23B72;
+      --color-secondary: #F18F01;
+      --color-accent: #C73E1D;
+      --color-accent2: #3B1C32;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #A8201A;
+      --background-dark: #0A1929;
+      --background-light: #1A2B3A;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(46, 134, 171, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      
+      /* New variables from reference code */
+      --ref-color-primary: #4a00e0;
+      --ref-color-primary-light: #8e2de2;
+      --ref-color-secondary: #ff416c;
+      --ref-color-accent: #ff4b2b;
+      --ref-color-accent2: #21d4fd;
+      --ref-color-accent3: #b721ff;
+      --ref-color-accent4: #08aeea;
+      --ref-color-accent5: #2af598;
+      --ref-background-dark: #0f0c29;
+      --ref-background-light: #1a1a3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--ref-background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Quantum Particle Background */
+    .quantum-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      background: linear-gradient(316deg, 
+          var(--ref-color-primary), 
+          var(--ref-color-secondary), 
+          var(--ref-color-accent), 
+          var(--ref-color-accent2),
+          var(--ref-color-accent3),
+          var(--ref-color-accent4),
+          var(--ref-color-primary-light));
+      background-size: 400% 400%;
+      animation: gradientMove 30s ease infinite;
+      opacity: 0.15;
+      filter: blur(100px);
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* KNN Wave Animation */
+    .knn-waves {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+      opacity: 0.3;
+    }
+
+    .knn-wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+      background-size: 50% 100%;
+      animation: waveMove 25s linear infinite;
+    }
+
+    .knn-wave:nth-child(2) {
+      animation-delay: -5s;
+      animation-duration: 30s;
+      opacity: 0.5;
+      background-size: 40% 80%;
+      bottom: 10%;
+    }
+
+    .knn-wave:nth-child(3) {
+      animation-delay: -2s;
+      animation-duration: 35s;
+      opacity: 0.2;
+      background-size: 60% 120%;
+      bottom: -15%;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Floating Neighbor Dots */
+    .neighbor-dots {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .neighbor-dot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(5px);
+      opacity: 0.7;
+      animation: floatNeighbor 15s infinite ease-in-out;
+    }
+
+    .neighbor-dot--1 {
+      width: 20px;
+      height: 20px;
+      background: var(--ref-color-primary);
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+      animation-duration: 20s;
+    }
+
+    .neighbor-dot--2 {
+      width: 30px;
+      height: 30px;
+      background: var(--ref-color-secondary);
+      bottom: 10%;
+      right: 10%;
+      animation-delay: 3s;
+      animation-duration: 25s;
+    }
+
+    .neighbor-dot--3 {
+      width: 15px;
+      height: 15px;
+      background: var(--ref-color-accent);
+      top: 60%;
+      left: 30%;
+      animation-delay: 7s;
+      animation-duration: 18s;
+    }
+
+    .neighbor-dot--4 {
+      width: 25px;
+      height: 25px;
+      background: var(--ref-color-accent2);
+      top: 30%;
+      right: 20%;
+      animation-delay: 5s;
+      animation-duration: 30s;
+    }
+
+    @keyframes floatNeighbor {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(100px, 150px) scale(1.5); }
+      50% { transform: translate(200px, 0) scale(1); }
+      75% { transform: translate(100px, -150px) scale(0.5); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      color: white;
+      text-align: center;
+      padding: 2rem 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid rgba(72, 149, 239, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: linear-gradient(135deg, var(--ref-color-primary-light), var(--ref-color-secondary));
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 5px 15px rgba(74, 0, 224, 0.5);
+      z-index: 10;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(74, 0, 224, 0.7);
+      color: white;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: rgba(26, 43, 58, 0.8);
+      border-radius: 15px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+
+    .section {
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: rgba(10, 25, 41, 0.6);
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .section h2 {
+      color: #4facfe;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(46, 134, 171, 0.3);
+      padding-bottom: 0.5rem;
+    }
+
+    .section h3 {
+      color: #00f2fe;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .card {
+      background: rgba(26, 43, 58, 0.9);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      border-left: 4px solid var(--color-primary);
+      transition: var(--transition-base);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .algorithm-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .step {
+      flex: 1 1 200px;
+      background: rgba(46, 134, 171, 0.2);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+
+    .step-number {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      background: var(--color-primary);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+    }
+
+    .visualization {
+      display: flex;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+
+    .point {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .point.class-a {
+      background: #4caf50;
+    }
+
+    .point.class-b {
+      background: #f44336;
+    }
+
+    .point.new {
+      background: #ff9800;
+      width: 20px;
+      height: 20px;
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px #ff9800;
+    }
+
+    .distance-line {
+      stroke: rgba(255, 255, 255, 0.5);
+      stroke-width: 1;
+      stroke-dasharray: 5, 5;
+    }
+
+    .formula-box {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-family: monospace;
+      font-size: 1.1rem;
+      text-align: center;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+
+    .interactive-demo {
+      background: rgba(26, 43, 58, 0.9);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .demo-controls label {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 200px;
+    }
+
+    .demo-controls input, .demo-controls select {
+      padding: 0.5rem;
+      border-radius: 5px;
+      border: 1px solid rgba(46, 134, 171, 0.5);
+      background: rgba(10, 25, 41, 0.8);
+      color: var(--text-light);
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 0.8rem 1.8rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin: 0.5rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background: rgba(10, 25, 41, 0.5);
+      border-radius: 8px;
+      margin: 1rem 0;
+      overflow: hidden;
+    }
+
+    .canvas-container canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-color {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+    }
+
+    .legend-color.class-a {
+      background: #4caf50;
+    }
+
+    .legend-color.class-b {
+      background: #f44336;
+    }
+
+    .legend-color.new {
+      background: #ff9800;
+    }
+
+    .k-value-slider {
+      width: 100%;
+      margin: 1rem 0;
+    }
+
+    .result {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(46, 134, 171, 0.2);
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .neighbors-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      justify-content: center;
+    }
+
+    .neighbor {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 0.9rem;
+    }
+
+    .neighbor.class-a {
+      border: 1px solid #4caf50;
+    }
+
+    .neighbor.class-b {
+      border: 1px solid #f44336;
+    }
+
+    .pros-cons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .pros, .cons {
+      flex: 1 1 300px;
+      padding: 1.5rem;
+      border-radius: 8px;
+    }
+
+    .pros {
+      background: rgba(76, 175, 80, 0.2);
+      border-left: 4px solid #4caf50;
+    }
+
+    .cons {
+      background: rgba(244, 67, 54, 0.2);
+      border-left: 4px solid #f44336;
+    }
+
+    .pros h3, .cons h3 {
+      margin-top: 0;
+    }
+
+    .pros ul, .cons ul {
+      padding-left: 1.5rem;
+    }
+
+    .pros li, .cons li {
+      margin-bottom: 0.5rem;
+    }
+
+    .use-cases {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .use-case {
+      background: rgba(46, 134, 171, 0.2);
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid rgba(46, 134, 171, 0.4);
+    }
+
+    .use-case i {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: #4facfe;
+    }
+
+    .weight-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 1rem 0;
+      gap: 1rem;
+    }
+
+    .weight-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .weight-circle.small {
+      background: rgba(244, 67, 54, 0.7);
+      transform: scale(0.7);
+    }
+
+    .weight-circle.medium {
+      background: rgba(255, 152, 0, 0.7);
+      transform: scale(0.85);
+    }
+
+    .weight-circle.large {
+      background: rgba(76, 175, 80, 0.7);
+      transform: scale(1);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 1rem;
+        padding: 1rem;
+      }
+      
+      header h1 {
+        font-size: 2rem;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .algorithm-steps {
+        flex-direction: column;
+      }
+      
+      .step {
+        flex: 1 1 100%;
+      }
+      
+      .demo-controls {
+        flex-direction: column;
+      }
+      
+      .demo-controls label {
+        flex: 1 1 100%;
+      }
+      
+      .weight-visual {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background elements -->
+  <div class="quantum-bg"></div>
+  <div class="knn-waves">
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+  </div>
+  <div class="neighbor-dots">
+    <div class="neighbor-dot neighbor-dot--1"></div>
+    <div class="neighbor-dot neighbor-dot--2"></div>
+    <div class="neighbor-dot neighbor-dot--3"></div>
+    <div class="neighbor-dot neighbor-dot--4"></div>
+  </div>
+
+  <header>
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Weighted K-Nearest Neighbors Algorithm</h1>
+    <p>Complete Guide to Understanding and Implementing Weighted KNN</p>
+  </header>
+
+  <div class="container">
+    <!-- Introduction Section -->
+    <section class="section">
+      <h2><i class="fas fa-info-circle"></i> What is Weighted K-Nearest Neighbors?</h2>
+      <div class="card">
+        <p>Weighted K-Nearest Neighbors (WKNN) is an enhanced version of the standard KNN algorithm that assigns different weights to neighbors based on their distance from the query point. Closer neighbors have more influence on the classification decision than farther neighbors.</p>
+        <p>This approach addresses one of the main limitations of standard KNN, where all K neighbors contribute equally to the classification regardless of their distance from the query point.</p>
+      </div>
+      
+      <h3>Key Improvements Over Standard KNN:</h3>
+      <ul>
+        <li><strong>Distance-Based Weighting:</strong> Closer neighbors have higher voting power</li>
+        <li><strong>Improved Accuracy:</strong> Better classification performance, especially with noisy data</li>
+        <li><strong>Reduced Bias:</strong> Less sensitive to the choice of K value</li>
+        <li><strong>Adaptive Influence:</strong> Each neighbor's influence is proportional to its relevance</li>
+      </ul>
+    </section>
+
+    <!-- How WKNN Works Section -->
+    <section class="section">
+      <h2><i class="fas fa-cogs"></i> How Weighted KNN Works</h2>
+      
+      <div class="algorithm-steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Store Training Data</h3>
+          <p>WKNN stores all available training data points and their corresponding class labels.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Choose K Value</h3>
+          <p>Select the number of nearest neighbors (K) to consider for classification.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Calculate Distance</h3>
+          <p>For a new data point, calculate the distance to all training points.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">4</div>
+          <h3>Find Nearest Neighbors</h3>
+          <p>Identify the K training points with the smallest distances to the new point.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">5</div>
+          <h3>Calculate Weights</h3>
+          <p>Assign weights to each neighbor based on their distance from the query point.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">6</div>
+          <h3>Weighted Voting</h3>
+          <p>For classification, assign the class with the highest weighted vote sum.</p>
+        </div>
+      </div>
+      
+      <h3>Weighting Functions</h3>
+      <p>WKNN uses weighting functions to assign influence to neighbors based on distance. Common weighting functions include:</p>
+      
+      <div class="formula-box">
+        <h4>Inverse Distance Weighting</h4>
+        <p>wᵢ = 1 / (dᵢ + ε)</p>
+        <p>Where dᵢ is the distance to neighbor i, and ε is a small constant to avoid division by zero.</p>
+      </div>
+      
+      <div class="formula-box">
+        <h4>Gaussian Weighting</h4>
+        <p>wᵢ = exp(-dᵢ² / σ²)</p>
+        <p>Where σ is a bandwidth parameter that controls the rate of weight decay.</p>
+      </div>
+      
+      <div class="formula-box">
+        <h4>Exponential Weighting</h4>
+        <p>wᵢ = exp(-α × dᵢ)</p>
+        <p>Where α is a parameter that controls how quickly weights decrease with distance.</p>
+      </div>
+      
+      <div class="weight-visual">
+        <div class="weight-circle large">1.0</div>
+        <div class="weight-circle medium">0.6</div>
+        <div class="weight-circle small">0.3</div>
+        <p>Visual representation of how weights decrease with distance</p>
+      </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section class="section">
+      <h2><i class="fas fa-play-circle"></i> Interactive Weighted KNN Demo</h2>
+      
+      <div class="interactive-demo">
+        <p>This interactive demo shows how Weighted KNN classifies a new data point based on its nearest neighbors with distance-based weighting. Compare the results with standard KNN by toggling the weighting option.</p>
+        
+        <div class="demo-controls">
+          <label>
+            K Value (Number of Neighbors):
+            <input type="range" id="kValue" min="1" max="15" value="3">
+            <span id="kValueDisplay">3</span>
+          </label>
+          
+          <label>
+            Distance Metric:
+            <select id="distanceMetric">
+              <option value="euclidean">Euclidean</option>
+              <option value="manhattan">Manhattan</option>
+            </select>
+          </label>
+          
+          <label>
+            Weighting Method:
+            <select id="weightingMethod">
+              <option value="uniform">Uniform (Standard KNN)</option>
+              <option value="inverse">Inverse Distance</option>
+              <option value="gaussian">Gaussian</option>
+            </select>
+          </label>
+          
+          <label>
+            Add Training Points:
+            <select id="classToAdd">
+              <option value="classA">Class A (Green)</option>
+              <option value="classB">Class B (Red)</option>
+            </select>
+          </label>
+        </div>
+        
+        <button class="btn" id="clearBtn"><i class="fas fa-trash"></i> Clear All Points</button>
+        <button class="btn" id="addRandomBtn"><i class="fas fa-random"></i> Add Random Points</button>
+        <button class="btn" id="toggleWeightBtn"><i class="fas fa-balance-scale"></i> Toggle Weight Visualization</button>
+        
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-color class-a"></div>
+            <span>Class A</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color class-b"></div>
+            <span>Class B</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color new"></div>
+            <span>New Point to Classify</span>
+          </div>
+        </div>
+        
+        <div class="canvas-container">
+          <canvas id="knnCanvas" width="800" height="400"></canvas>
+        </div>
+        
+        <div class="result" id="classificationResult">
+          Click on the canvas to add a new point for classification
+        </div>
+        
+        <div id="neighborsInfo" style="display: none;">
+          <h4>Nearest Neighbors (with weights):</h4>
+          <div class="neighbors-list" id="neighborsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section class="section">
+      <h2><i class="fas fa-balance-scale"></i> Weighted KNN vs Standard KNN</h2>
+      
+      <div class="card">
+        <h3>When Weighted KNN Outperforms Standard KNN</h3>
+        <ul>
+          <li><strong>Noisy Datasets:</strong> Weighted KNN is less affected by outliers and noisy data points</li>
+          <li><strong>Irregular Class Boundaries:</strong> Performs better when class boundaries are not well-defined</li>
+          <li><strong>Imbalanced Datasets:</strong> More robust when classes have different densities</li>
+          <li><strong>Varying K Values:</strong> Less sensitive to the choice of K parameter</li>
+        </ul>
+      </div>
+      
+      <div class="card">
+        <h3>When Standard KNN Might Be Preferred</h3>
+        <ul>
+          <li><strong>Computational Constraints:</strong> Standard KNN is slightly faster</li>
+          <li><strong>Simple Implementations:</strong> Easier to implement and understand</li>
+          <li><strong>Uniform Data Density:</strong> When all regions of the feature space have similar density</li>
+          <li><strong>Small K Values:</strong> The difference is less pronounced with very small K</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Pros and Cons Section -->
+    <section class="section">
+      <h2><i class="fas fa-balance-scale"></i> Advantages and Disadvantages</h2>
+      
+      <div class="pros-cons">
+        <div class="pros">
+          <h3><i class="fas fa-thumbs-up"></i> Advantages</h3>
+          <ul>
+            <li><strong>Improved Accuracy:</strong> Generally provides better classification performance</li>
+            <li><strong>Robust to Noise:</strong> Less affected by outliers and irrelevant neighbors</li>
+            <li><strong>Adaptive Influence:</strong> Neighbors contribute based on their relevance</li>
+            <li><strong>Flexible Weighting:</strong> Can use different weighting schemes for different problems</li>
+            <li><strong>Better Boundary Handling:</strong> More accurate near class boundaries</li>
+          </ul>
+        </div>
+        
+        <div class="cons">
+          <h3><i class="fas fa-thumbs-down"></i> Disadvantages</h3>
+          <ul>
+            <li><strong>Parameter Tuning:</strong> Requires choosing both K and weighting parameters</li>
+            <li><strong>Computational Overhead:</strong> Slightly more computation than standard KNN</li>
+            <li><strong>Weighting Sensitivity:</strong> Performance depends on appropriate weighting function</li>
+            <li><strong>Implementation Complexity:</strong> More complex to implement correctly</li>
+            <li><strong>Distance Metric Impact:</strong> Choice of distance metric affects weighting</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use Cases Section -->
+    <section class="section">
+      <h2><i class="fas fa-lightbulb"></i> Real-World Applications</h2>
+      
+      <div class="use-cases">
+        <div class="use-case">
+          <i class="fas fa-map-marker-alt"></i>
+          <h3>Location-Based Services</h3>
+          <p>Recommending points of interest based on user's current location and similar users' preferences.</p>
+        </div>
+        
+        <div class="use-case">
+          <i class="fas fa-heartbeat"></i>
+          <h3>Medical Diagnosis</h3>
+          <p>Classifying diseases where closer symptom matches should have more influence.</p>
+        </div>
+        
+        <div class="use-case">
+          <i class="fas fa-robot"></i>
+          <h3>Anomaly Detection</h3>
+          <p>Identifying outliers in complex datasets where distance to normal patterns matters.</p>
+        </div>
+        
+        <div class="use-case">
+          <i class="fas fa-chart-line"></i>
+          <h3>Financial Forecasting</h3>
+          <p>Predicting stock trends where recent similar patterns have more weight.</p>
+        </div>
+        
+        <div class="use-case">
+          <i class="fas fa-image"></i>
+          <h3>Image Recognition</h3>
+          <p>Classifying images where visually closer matches are more relevant.</p>
+        </div>
+        
+        <div class="use-case">
+          <i class="fas fa-user-friends"></i>
+          <h3>Collaborative Filtering</h3>
+          <p>Recommending items where similar users with closer preferences matter more.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Implementation Tips Section -->
+    <section class="section">
+      <h2><i class="fas fa-tools"></i> Implementation Tips</h2>
+      
+      <div class="card">
+        <h3>Choosing Weighting Functions</h3>
+        <p>Selecting the right weighting function is crucial for WKNN performance:</p>
+        <ul>
+          <li><strong>Inverse Distance:</strong> Simple and effective for most applications</li>
+          <li><strong>Gaussian:</strong> Smooth weight decay, good for noisy data</li>
+          <li><strong>Exponential:</strong> Sharp weight decay, emphasizes very close neighbors</li>
+          <li><strong>Custom Functions:</strong> Domain-specific weighting for specialized applications</li>
+        </ul>
+      </div>
+      
+      <div class="card">
+        <h3>Parameter Tuning</h3>
+        <p>WKNN requires careful parameter selection:</p>
+        <ul>
+          <li><strong>Cross-Validation:</strong> Use k-fold cross-validation to find optimal parameters</li>
+          <li><strong>Grid Search:</strong> Systematically try different combinations of K and weighting parameters</li>
+          <li><strong>Domain Knowledge:</strong> Use problem-specific insights to guide parameter selection</li>
+          <li><strong>Performance Metrics:</strong> Evaluate using appropriate metrics (accuracy, F1-score, etc.)</li>
+        </ul>
+      </div>
+      
+      <div class="card">
+        <h3>Handling Edge Cases</h3>
+        <p>Consider these edge cases in WKNN implementation:</p>
+        <ul>
+          <li><strong>Zero Distance:</strong> Add small epsilon to avoid division by zero</li>
+          <li><strong>Equal Weights:</strong> Handle cases where multiple neighbors have identical distances</li>
+          <li><strong>Tie Breaking:</strong> Implement strategies for when weighted votes are equal</li>
+          <li><strong>Normalization:</strong> Consider normalizing weights for consistency</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Code Example Section -->
+    <section class="section">
+      <h2><i class="fas fa-code"></i> Weighted KNN Implementation</h2>
+      
+      <div class="formula-box">
+        <pre>
+import numpy as np
+from collections import defaultdict
+
+class WeightedKNN:
+    def __init__(self, k=3, weighting='inverse', epsilon=1e-6):
+        self.k = k
+        self.weighting = weighting
+        self.epsilon = epsilon
+        
+    def fit(self, X, y):
+        self.X_train = X
+        self.y_train = y
+        
+    def predict(self, X):
+        predictions = [self._predict(x) for x in X]
+        return np.array(predictions)
+        
+    def _predict(self, x):
+        # Compute distances between x and all examples in the training set
+        distances = [self._euclidean_distance(x, x_train) for x_train in self.X_train]
+        
+        # Get indices of k nearest neighbors
+        k_indices = np.argsort(distances)[:self.k]
+        
+        # Get the k nearest neighbors and their distances
+        k_neighbors = [self.X_train[i] for i in k_indices]
+        k_distances = [distances[i] for i in k_indices]
+        k_labels = [self.y_train[i] for i in k_indices]
+        
+        # Calculate weights based on distance
+        weights = self._calculate_weights(k_distances)
+        
+        # Weighted voting
+        weighted_votes = defaultdict(float)
+        for label, weight in zip(k_labels, weights):
+            weighted_votes[label] += weight
+            
+        # Return the class with highest weighted vote
+        return max(weighted_votes.items(), key=lambda x: x[1])[0]
+        
+    def _calculate_weights(self, distances):
+        if self.weighting == 'uniform':
+            return [1.0] * len(distances)
+        elif self.weighting == 'inverse':
+            return [1.0 / (d + self.epsilon) for d in distances]
+        elif self.weighting == 'gaussian':
+            # Using a fixed sigma for simplicity
+            sigma = np.mean(distances) if len(distances) > 0 else 1.0
+            return [np.exp(-d**2 / (2 * sigma**2)) for d in distances]
+        else:
+            raise ValueError(f"Unknown weighting method: {self.weighting}")
+            
+    def _euclidean_distance(self, x1, x2):
+        return np.sqrt(np.sum((x1 - x2)**2))
+        </pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Interactive Weighted KNN Demo
+    document.addEventListener('DOMContentLoaded', function() {
+      const canvas = document.getElementById('knnCanvas');
+      const ctx = canvas.getContext('2d');
+      const kValueSlider = document.getElementById('kValue');
+      const kValueDisplay = document.getElementById('kValueDisplay');
+      const distanceMetric = document.getElementById('distanceMetric');
+      const weightingMethod = document.getElementById('weightingMethod');
+      const classToAdd = document.getElementById('classToAdd');
+      const clearBtn = document.getElementById('clearBtn');
+      const addRandomBtn = document.getElementById('addRandomBtn');
+      const toggleWeightBtn = document.getElementById('toggleWeightBtn');
+      const classificationResult = document.getElementById('classificationResult');
+      const neighborsInfo = document.getElementById('neighborsInfo');
+      const neighborsList = document.getElementById('neighborsList');
+      
+      // Set canvas size
+      function resizeCanvas() {
+        const container = canvas.parentElement;
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+        drawCanvas();
+      }
+      
+      // Data points storage
+      let points = {
+        classA: [],
+        classB: []
+      };
+      let newPoint = null;
+      let showWeights = false;
+      
+      // Initialize
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      
+      // Add some initial random points
+      addRandomPoints(5);
+      
+      // Update K value display
+      kValueSlider.addEventListener('input', function() {
+        kValueDisplay.textContent = this.value;
+        if (newPoint) {
+          classifyPoint(newPoint);
+        }
+      });
+      
+      // Clear all points
+      clearBtn.addEventListener('click', function() {
+        points.classA = [];
+        points.classB = [];
+        newPoint = null;
+        neighborsInfo.style.display = 'none';
+        classificationResult.textContent = 'Click on the canvas to add a new point for classification';
+        drawCanvas();
+      });
+      
+      // Add random points
+      addRandomBtn.addEventListener('click', function() {
+        addRandomPoints(10);
+      });
+      
+      // Toggle weight visualization
+      toggleWeightBtn.addEventListener('click', function() {
+        showWeights = !showWeights;
+        if (newPoint) {
+          classifyPoint(newPoint);
+        } else {
+          drawCanvas();
+        }
+      });
+      
+      // Canvas click event
+      canvas.addEventListener('click', function(event) {
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        
+        // If shift key is pressed, add training point
+        if (event.shiftKey) {
+          const classType = classToAdd.value === 'classA' ? 'classA' : 'classB';
+          points[classType].push({x, y});
+          drawCanvas();
+        } else {
+          // Otherwise, classify new point
+          newPoint = {x, y};
+          classifyPoint(newPoint);
+        }
+      });
+      
+      // Add random points
+      function addRandomPoints(count) {
+        for (let i = 0; i < count; i++) {
+          const x = Math.random() * canvas.width;
+          const y = Math.random() * canvas.height;
+          const classType = Math.random() > 0.5 ? 'classA' : 'classB';
+          points[classType].push({x, y});
+        }
+        drawCanvas();
+      }
+      
+      // Calculate distance between two points
+      function calculateDistance(p1, p2) {
+        if (distanceMetric.value === 'manhattan') {
+          return Math.abs(p1.x - p2.x) + Math.abs(p1.y - p2.y);
+        } else {
+          // Euclidean
+          return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+        }
+      }
+      
+      // Calculate weights based on distance
+      function calculateWeights(distances) {
+        const method = weightingMethod.value;
+        
+        if (method === 'uniform') {
+          return distances.map(() => 1.0);
+        } else if (method === 'inverse') {
+          return distances.map(d => 1.0 / (d + 0.001)); // Add small epsilon to avoid division by zero
+        } else if (method === 'gaussian') {
+          const sigma = distances.length > 0 ? Math.max(1, Math.max(...distances) / 3) : 1;
+          return distances.map(d => Math.exp(-Math.pow(d, 2) / (2 * Math.pow(sigma, 2))));
+        }
+        
+        return distances.map(() => 1.0); // Default to uniform
+      }
+      
+      // Classify a point
+      function classifyPoint(point) {
+        const k = parseInt(kValueSlider.value);
+        
+        // Calculate distances to all points
+        const allPoints = [
+          ...points.classA.map(p => ({...p, class: 'classA'})),
+          ...points.classB.map(p => ({...p, class: 'classB'}))
+        ];
+        
+        const distances = allPoints.map(p => ({
+          point: p,
+          distance: calculateDistance(point, p)
+        }));
+        
+        // Sort by distance
+        distances.sort((a, b) => a.distance - b.distance);
+        
+        // Get k nearest neighbors
+        const neighbors = distances.slice(0, k);
+        
+        // Calculate weights
+        const neighborDistances = neighbors.map(n => n.distance);
+        const weights = calculateWeights(neighborDistances);
+        
+        // Count weighted votes
+        const votes = { classA: 0, classB: 0 };
+        neighbors.forEach((n, i) => {
+          votes[n.point.class] += weights[i];
+        });
+        
+        // Determine classification
+        let classification;
+        if (votes.classA > votes.classB) {
+          classification = 'Class A';
+        } else if (votes.classB > votes.classA) {
+          classification = 'Class B';
+        } else {
+          classification = 'Tie (Random)';
+        }
+        
+        // Update UI
+        const weightingType = weightingMethod.options[weightingMethod.selectedIndex].text;
+        classificationResult.textContent = `Classification: ${classification} (${votes.classA.toFixed(2)} Class A votes, ${votes.classB.toFixed(2)} Class B votes) - ${weightingType}`;
+        
+        // Show neighbors
+        neighborsList.innerHTML = '';
+        neighbors.forEach((n, i) => {
+          const neighborEl = document.createElement('div');
+          neighborEl.className = `neighbor ${n.point.class}`;
+          neighborEl.textContent = `#${i+1} (d:${n.distance.toFixed(2)}, w:${weights[i].toFixed(2)})`;
+          neighborsList.appendChild(neighborEl);
+        });
+        neighborsInfo.style.display = 'block';
+        
+        // Redraw canvas with classification
+        drawCanvas(point, neighbors, weights);
+      }
+      
+      // Draw the canvas
+      function drawCanvas(pointToClassify = null, neighbors = [], weights = []) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        const gridSize = 50;
+        for (let x = 0; x < canvas.width; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        
+        // Draw class A points
+        points.classA.forEach(point => {
+          ctx.fillStyle = '#4caf50';
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        
+        // Draw class B points
+        points.classB.forEach(point => {
+          ctx.fillStyle = '#f44336';
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        
+        // Draw point to classify and neighbors
+        if (pointToClassify) {
+          // Draw lines to neighbors
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+          ctx.setLineDash([5, 5]);
+          neighbors.forEach((neighbor, i) => {
+            ctx.beginPath();
+            ctx.moveTo(pointToClassify.x, pointToClassify.y);
+            ctx.lineTo(neighbor.point.x, neighbor.point.y);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          
+          // Draw neighbors with weight visualization if enabled
+          if (showWeights && weights.length > 0) {
+            const maxWeight = Math.max(...weights);
+            neighbors.forEach((neighbor, i) => {
+              const weight = weights[i];
+              const radius = 5 + (weight / maxWeight) * 10; // Scale radius based on weight
+              
+              ctx.fillStyle = neighbor.point.class === 'classA' ? '#4caf50' : '#f44336';
+              ctx.beginPath();
+              ctx.arc(neighbor.point.x, neighbor.point.y, radius, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Draw weight value
+              ctx.fillStyle = 'white';
+              ctx.font = '10px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText(weight.toFixed(2), neighbor.point.x, neighbor.point.y - radius - 5);
+            });
+          }
+          
+          // Draw point to classify
+          ctx.fillStyle = '#ff9800';
+          ctx.beginPath();
+          ctx.arc(pointToClassify.x, pointToClassify.y, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'white';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="HandheldFriendly" content="true" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#4a00e0" />
+  <meta name="description" content="Ultimate interactive Weighted KNN Algorithm learning experience with stunning visualizations" />
+  
+  <!-- Open Graph / Social Media Sharing -->
+  <meta property="og:title" content="Weighted KNN Algorithm Interactive Learning" />
+  <meta property="og:description" content="Master Weighted K-Nearest Neighbors with immersive visualizations of classification, distance weighting, and parameter tuning" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://your-website-url.com/weighted-knn" />
+  <meta property="og:image" content="https://your-website-url.com/weighted-knn-preview.png" />
+  
+  <title>Weighted KNN | Interactive Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --color-primary: #4a00e0;
+      --color-primary-light: #8e2de2;
+      --color-secondary: #ff416c;
+      --color-accent: #ff4b2b;
+      --color-accent2: #21d4fd;
+      --color-accent3: #b721ff;
+      --color-accent4: #08aeea;
+      --color-accent5: #2af598;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 20px 40px rgba(74, 0, 224, 0.5);
+      --transition-base: all 0.4s cubic-bezier(0.39, 0.575, 0.565, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Quantum Particle Background */
+    .quantum-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      background: linear-gradient(316deg, 
+        var(--color-primary), 
+        var(--color-secondary), 
+        var(--color-accent), 
+        var(--color-accent2),
+        var(--color-accent3),
+        var(--color-accent4),
+        var(--color-primary-light));
+      background-size: 400% 400%;
+      animation: gradientMove 30s ease infinite;
+      opacity: 0.15;
+      filter: blur(100px);
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* KNN Wave Animation */
+    .knn-waves {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+      opacity: 0.3;
+    }
+
+    .knn-wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+      background-size: 50% 100%;
+      animation: waveMove 25s linear infinite;
+    }
+
+    .knn-wave:nth-child(2) {
+      animation-delay: -5s;
+      animation-duration: 30s;
+      opacity: 0.5;
+      background-size: 40% 80%;
+      bottom: 10%;
+    }
+
+    .knn-wave:nth-child(3) {
+      animation-delay: -2s;
+      animation-duration: 35s;
+      opacity: 0.2;
+      background-size: 60% 120%;
+      bottom: -15%;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Floating Neighbor Dots */
+    .neighbor-dots {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .neighbor-dot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(5px);
+      opacity: 0.7;
+      animation: floatNeighbor 15s infinite ease-in-out;
+    }
+
+    .neighbor-dot--1 {
+      width: 20px;
+      height: 20px;
+      background: var(--color-primary);
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+      animation-duration: 20s;
+    }
+
+    .neighbor-dot--2 {
+      width: 30px;
+      height: 30px;
+      background: var(--color-secondary);
+      bottom: 10%;
+      right: 10%;
+      animation-delay: 3s;
+      animation-duration: 25s;
+    }
+
+    .neighbor-dot--3 {
+      width: 15px;
+      height: 15px;
+      background: var(--color-accent);
+      top: 60%;
+      left: 30%;
+      animation-delay: 7s;
+      animation-duration: 18s;
+    }
+
+    .neighbor-dot--4 {
+      width: 25px;
+      height: 25px;
+      background: var(--color-accent2);
+      top: 30%;
+      right: 20%;
+      animation-delay: 5s;
+      animation-duration: 30s;
+    }
+
+    @keyframes floatNeighbor {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(100px, 150px) scale(1.5); }
+      50% { transform: translate(200px, 0) scale(1); }
+      75% { transform: translate(100px, -150px) scale(0.5); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    /* Header Styles */
+    header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      color: white;
+      text-align: center;
+      padding: 6rem 1rem;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(74, 0, 224, 0.3);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      left: 0;
+      right: 0;
+      z-index: 10;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(74, 0, 224, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255, 65, 108, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(33, 212, 253, 0.2) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 4.5rem;
+      position: relative;
+      font-family: 'Poppins', sans-serif;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      text-shadow: 0 0 15px rgba(74, 0, 224, 0.7);
+      line-height: 1.2;
+      padding: 0 1rem;
+      display: inline-block;
+      background: linear-gradient(90deg, 
+        var(--color-primary-light), 
+        var(--color-secondary),
+        var(--color-accent2),
+        var(--color-accent5));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      max-width: 800px;
+      margin: 1.5rem auto 0;
+      font-size: 1.4rem;
+      color: var(--text-lighter);
+      line-height: 1.8;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1500px;
+      margin: 5rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 3rem;
+      padding: 0 2rem;
+      will-change: transform;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* Card Styles with KNN Distance Effect */
+    .card {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      padding: 2.5rem;
+      text-align: center;
+      transition: var(--transition-base);
+      cursor: pointer;
+      border: 1px solid rgba(74, 0, 224, 0.3);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      color: var(--text-light);
+      transform-style: preserve-3d;
+      perspective: 1000px;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .card.animate {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card:nth-child(1) { transition-delay: 0.1s; }
+    .card:nth-child(2) { transition-delay: 0.2s; }
+    .card:nth-child(3) { transition-delay: 0.3s; }
+    .card:nth-child(4) { transition-delay: 0.4s; }
+    .card:nth-child(5) { transition-delay: 0.5s; }
+    .card:nth-child(6) { transition-delay: 0.6s; }
+    .card:nth-child(7) { transition-delay: 0.7s; }
+    .card:nth-child(8) { transition-delay: 0.8s; }
+    .card:nth-child(9) { transition-delay: 0.9s; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 0%,
+        rgba(74, 0, 224, 0.1) 30%,
+        rgba(255, 65, 108, 0.1) 50%,
+        rgba(33, 212, 253, 0.1) 70%,
+        transparent 100%
+      );
+      transform: rotate(45deg);
+      transition: all 0.6s ease;
+      opacity: 0;
+    }
+
+    .card:hover {
+      transform: translateY(-15px) scale(1.05) rotateY(8deg) rotateX(3deg);
+      box-shadow: var(--card-shadow-hover);
+      border-color: var(--color-primary-light);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+      animation: shine 1.5s ease forwards;
+    }
+
+    @keyframes shine {
+      0% { left: -50%; top: -50%; }
+      100% { left: 150%; top: 150%; }
+    }
+
+    /* Card content styles */
+    .card i {
+      font-size: 4rem;
+      margin-bottom: 2rem;
+      background: linear-gradient(90deg, 
+        var(--color-primary-light), 
+        var(--color-secondary),
+        var(--color-accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: all 0.4s ease;
+      filter: drop-shadow(0 0 15px rgba(74, 0, 224, 0.7));
+    }
+
+    .card:hover i {
+      transform: scale(1.2) rotate(10deg);
+      filter: drop-shadow(0 0 20px rgba(255, 65, 108, 0.9));
+    }
+
+    .card h2 {
+      margin: 0 0 2rem 0;
+      font-size: 2rem;
+      color: white;
+      font-weight: 700;
+      position: relative;
+      display: inline-block;
+    }
+
+    .card h2::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 5px;
+      background: linear-gradient(90deg, 
+        var(--color-primary-light), 
+        var(--color-secondary),
+        var(--color-accent2));
+      border-radius: 5px;
+      transition: all 0.4s ease;
+    }
+
+    .card:hover h2::after {
+      width: 120px;
+      height: 6px;
+    }
+
+    .card p {
+      margin: 0 0 2.5rem 0;
+      color: var(--text-lighter);
+      font-size: 1.2rem;
+      flex-grow: 1;
+      line-height: 1.8;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, 
+        rgba(74, 0, 224, 0.3) 0%, 
+        rgba(255, 65, 108, 0.3) 50%,
+        rgba(33, 212, 253, 0.3) 100%);
+      color: var(--text-light);
+      font-weight: 700;
+      padding: 0.8rem 1.6rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      border: 1px solid rgba(74, 0, 224, 0.4);
+      transition: all 0.4s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .card:hover .badge {
+      background: linear-gradient(135deg, 
+        rgba(74, 0, 224, 0.6) 0%, 
+        rgba(255, 65, 108, 0.6) 50%,
+        rgba(33, 212, 253, 0.6) 100%);
+      transform: translateY(-8px);
+      box-shadow: 0 8px 25px rgba(74, 0, 224, 0.5);
+    }
+
+    /* Glowing CTA Button */
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: linear-gradient(135deg, 
+        var(--color-primary-light) 0%, 
+        var(--color-secondary) 50%,
+        var(--color-accent2) 100%);
+      color: white;
+      padding: 1.5rem 3.5rem;
+      border-radius: 50px;
+      font-weight: 700;
+      text-decoration: none;
+      margin: 3rem auto;
+      transition: all 0.5s ease;
+      box-shadow: 0 15px 35px rgba(74, 0, 224, 0.7);
+      position: relative;
+      overflow: hidden;
+      border: none;
+      cursor: pointer;
+      font-size: 1.3rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      z-index: 10;
+    }
+
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.4), 
+        transparent);
+      transition: 0.7s;
+      z-index: -1;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 20px 45px rgba(255, 65, 108, 0.9),
+                  0 10px 25px rgba(33, 212, 253, 0.7);
+    }
+
+    .cta-button:hover::before {
+      left: 100%;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      height: 6px;
+      background: linear-gradient(90deg, 
+        var(--color-primary-light), 
+        var(--color-secondary),
+        var(--color-accent2));
+      width: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 15px rgba(74, 0, 224, 0.8);
+    }
+
+    /* Distance Visualization */
+    .distance-visual {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    .distance-line {
+      position: absolute;
+      width: 200%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="M0,50 L200,50" stroke="%234a00e0" stroke-width="2" stroke-dasharray="10,5"/></svg>') repeat-x;
+      background-size: 200px;
+      animation: moveDistanceLines 60s linear infinite;
+    }
+
+    @keyframes moveDistanceLines {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Real-World Examples Section */
+    .demo-section {
+      max-width: 1500px;
+      margin: 5rem auto;
+      padding: 0 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .demo-section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(90deg, 
+        var(--color-primary-light), 
+        var(--color-accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .demo-section p {
+      font-size: 1.3rem;
+      color: var(--text-lighter);
+      max-width: 800px;
+      margin: 0 auto 3rem;
+    }
+
+    .demo-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .demo-box {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: var(--transition-base);
+      cursor: pointer;
+      border: 1px solid rgba(74, 0, 224, 0.3);
+      text-align: center;
+    }
+
+    .demo-box:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--card-shadow-hover);
+      border-color: var(--color-primary-light);
+    }
+
+    .demo-box h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: white;
+    }
+
+    .demo-box p {
+      font-size: 1.1rem;
+      color: var(--text-lighter);
+      margin-bottom: 0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      header h1 {
+        font-size: 3.8rem;
+      }
+      
+      .container {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2.5rem;
+      }
+    }
+
+    @media (max-width: 992px) {
+      header h1 {
+        font-size: 3.2rem;
+      }
+      
+      header p {
+        font-size: 1.3rem;
+      }
+      
+      .card {
+        padding: 2rem;
+      }
+      
+      .card i {
+        font-size: 3.5rem;
+      }
+      
+      .card h2 {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 5rem 1rem;
+      }
+      
+      header h1 {
+        font-size: 2.8rem;
+      }
+      
+      .container {
+        grid-template-columns: 1fr;
+        margin: 4rem 1.5rem;
+      }
+      
+      .cta-button {
+        padding: 1.3rem 3rem;
+        font-size: 1.2rem;
+      }
+
+      .quantum-bg {
+        filter: blur(60px);
+      }
+
+      .demo-section h2 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      header {
+        padding: 4rem 1rem;
+      }
+      
+      header h1 {
+        font-size: 2.4rem;
+      }
+      
+      header p {
+        font-size: 1.1rem;
+      }
+      
+      .card {
+        padding: 1.8rem;
+      }
+      
+      .card h2 {
+        font-size: 1.6rem;
+      }
+      
+      .card p {
+        font-size: 1.1rem;
+      }
+      
+      .cta-button {
+        padding: 1.2rem 2.5rem;
+        font-size: 1.1rem;
+      }
+
+      .demo-section h2 {
+        font-size: 1.8rem;
+      }
+
+      .demo-box {
+        padding: 1.5rem;
+      }
+    }
+
+    /* Animation Classes */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate {
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    /* Particle Styles */
+    .knn-particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* KNN Connections */
+    .knn-connections {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .knn-connection {
+      position: absolute;
+      background: linear-gradient(to right, 
+        var(--color-primary-light), 
+        var(--color-secondary),
+        var(--color-accent2));
+      height: 3px;
+      transform-origin: left center;
+      opacity: 0.4;
+      animation: knnPulse 5s infinite ease-in-out;
+      filter: drop-shadow(0 0 8px rgba(74, 0, 224, 0.7));
+    }
+
+    @keyframes knnPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.7; }
+    }
+
+    /* KNN Step Visualization */
+    .knn-steps {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .knn-step {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      filter: drop-shadow(0 0 10px rgba(74, 0, 224, 0.7));
+      animation: knnStepPulse 3s infinite ease-in-out;
+    }
+
+    @keyframes knnStepPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.5); opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Background Elements -->
+  <div class="quantum-bg"></div>
+  <div class="knn-waves">
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+  </div>
+  <div class="neighbor-dots">
+    <div class="neighbor-dot neighbor-dot--1"></div>
+    <div class="neighbor-dot neighbor-dot--2"></div>
+    <div class="neighbor-dot neighbor-dot--3"></div>
+    <div class="neighbor-dot neighbor-dot--4"></div>
+  </div>
+  <div class="distance-visual">
+    <div class="distance-line"></div>
+  </div>
+  <div class="knn-steps" id="knnSteps"></div>
+  
+  <!-- KNN Connections -->
+  <div class="knn-connections" id="knnConnections"></div>
+
+  <header>
+    <h1>Advanced Weighted K-Nearest Neighbors</h1>
+    <p>Master distance-weighted classification and regression—interactive explorers, advanced tuners, explainable modules, and fun learning all-in-one.</p>
+    <a href="#start-learning" class="cta-button">
+      <i class="fas fa-project-diagram"></i> Explore Weighted KNN Now
+    </a>
+  </header>
+
+  <main class="container" id="start-learning">
+    <!-- 1 -->
+    <div class="card" onclick="navigateTo('weighted-knn-guide.html')">
+      <i class="fas fa-balance-scale"></i>
+      <h2>Weighted KNN Complete Guide</h2>
+      <p>Master distance-based voting with interactive visualizations, real-world applications, and comparison with standard KNN.</p>
+      <div class="card-footer">
+        <span class="badge">Interactive</span>
+        <span class="badge">Educational</span>
+        <span class="badge">Advanced</span>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card" onclick="navigateTo('weighted-iris-classifier.html')">
+      <i class="fas fa-seedling"></i>
+      <h2>Iris Classification Lab</h2>
+      <p>Compare classic and weighted KNN visually, live, on the iconic iris dataset. Move points, adjust K, and see the boundary respond instantly.</p>
+      <div class="card-footer">
+        <span class="badge">Core</span>
+        <span class="badge">Interactive</span>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card" onclick="navigateTo('csv-analyzer.html')">
+      <i class="fas fa-file-csv"></i>
+      <h2>Custom Dataset Analyzer</h2>
+      <p>Upload your data, try weighted/standard/custom KNN, and get deep metrics plus in-depth error reporting.</p>
+      <div class="card-footer">
+        <span class="badge">Custom</span>
+        <span class="badge">Hands-on</span>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card" onclick="navigateTo('weighted-quiz.html')">
+      <i class="fas fa-brain"></i>
+      <h2>Advanced WKNN Quiz</h2>
+      <p>Multi-stage quizzes covering adaptive weighting, parameter tuning, and real research scenarios. Hints, explanations, and feedback included.</p>
+      <div class="card-footer">
+        <span class="badge">Assessment</span>
+        <span class="badge">Adaptive</span>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card" onclick="navigateTo('algorithm-arena.html')">
+      <i class="fas fa-robot"></i>
+      <h2>Algorithm Arena</h2>
+      <p>Watch weighted KNN compete against SVM, trees, and more in real time. Scoreboards and decision boundary battles.</p>
+      <div class="card-footer">
+        <span class="badge">Competitive</span>
+        <span class="badge">Benchmarking</span>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="card" onclick="navigateTo('video-library.html')">
+      <i class="fas fa-video"></i>
+      <h2>Concept Video Library</h2>
+      <p>Watch essential WKNN video explainers. Quiz yourself after each for maximum retention.</p>
+      <div class="card-footer">
+        <span class="badge">Multimedia</span>
+        <span class="badge">Tutorials</span>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="card" onclick="navigateTo('adaptive-weight-explorer.html')">
+      <i class="fas fa-chart-line"></i>
+      <h2>Adaptive Weight Explorer</h2>
+      <p>Compare, customize, and animate different weighting functions—see each curve change the votes, outlier handling, and boundaries in real time.</p>
+      <div class="card-footer">
+        <span class="badge">Explore</span>
+        <span class="badge">Weight Functions</span>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="card" onclick="navigateTo('imbalance-robustness-studio.html')">
+      <i class="fas fa-balance-scale"></i>
+      <h2>Imbalance Robustness Studio</h2>
+      <p>Investigate how weighted voting and class weights help on rare-class datasets. Visual dashboards, confusion matrices, before/after impacts.</p>
+      <div class="card-footer">
+        <span class="badge">Class Imbalance</span>
+        <span class="badge">Dashboard</span>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="card" onclick="navigateTo('explainable-nearest-lab.html')">
+      <i class="fas fa-lightbulb"></i>
+      <h2>Explainable Nearest Neighbors Lab</h2>
+      <p>Step through each prediction: see which neighbors mattered, how much, and why—interactive, animated explanations for every classification.</p>
+      <div class="card-footer">
+        <span class="badge">Explainable AI</span>
+        <span class="badge">Interpretation</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Store scroll position before navigating away
+    let scrollPosition = 0;
+    
+    window.addEventListener('beforeunload', () => {
+      scrollPosition = window.scrollY || document.documentElement.scrollTop;
+      sessionStorage.setItem('knnScrollPosition', scrollPosition);
+    });
+
+    // Restore scroll position when returning to the page
+    window.addEventListener('load', () => {
+      const savedPosition = sessionStorage.getItem('knnScrollPosition');
+      if (savedPosition) {
+        window.scrollTo(0, parseInt(savedPosition));
+        sessionStorage.removeItem('knnScrollPosition');
+      }
+      
+      // Initialize other visualizations
+      createKNNSteps();
+      createKNNConnections();
+      
+      // Animate cards in
+      setTimeout(() => {
+        document.querySelectorAll('.card').forEach(card => {
+          card.classList.add('animate');
+        });
+      }, 300);
+    });
+
+    // Fix for layout shift on back navigation
+    if (history.scrollRestoration) {
+      history.scrollRestoration = 'manual';
+    }
+
+    // Prevent horizontal scrolling
+    document.body.style.overflowX = 'hidden';
+    
+    // Custom navigation function to preserve state
+    function navigateTo(url) {
+      // Store current scroll position
+      scrollPosition = window.scrollY || document.documentElement.scrollTop;
+      sessionStorage.setItem('knnScrollPosition', scrollPosition);
+      
+      // Navigate to the new page
+      window.location.href = url;
+    }
+
+    // Progress Bar
+    window.addEventListener('scroll', function() {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrollProgress = (scrollTop / scrollHeight) * 100;
+      document.getElementById('progressBar').style.width = scrollProgress + '%';
+      
+      // Change color based on scroll position
+      const hue = (scrollProgress / 100) * 360;
+      document.getElementById('progressBar').style.background = `linear-gradient(90deg, 
+        hsl(${hue}, 100%, 65%), 
+        hsl(${(hue + 60) % 360}, 100%, 65%),
+        hsl(${(hue + 120) % 360}, 100%, 65%))`;
+    });
+    
+    // Create KNN step visualization
+    function createKNNSteps() {
+      const container = document.getElementById('knnSteps');
+      if (!container) return;
+      
+      container.innerHTML = '';
+      
+      const stepCount = Math.floor(window.innerWidth / 30);
+      
+      for (let i = 0; i < stepCount; i++) {
+        const step = document.createElement('div');
+        step.className = 'knn-step';
+        step.style.left = `${Math.random() * 100}%`;
+        step.style.top = `${Math.random() * 100}%`;
+        step.style.width = `${Math.random() * 15 + 5}px`;
+        step.style.height = step.style.width;
+        step.style.animationDelay = `${Math.random() * 5}s`;
+        step.style.animationDuration = `${Math.random() * 4 + 2}s`;
+        
+        // Color based on KNN step
+        const colors = [
+          'rgba(74, 0, 224, 0.7)', // Distance calculation
+          'rgba(255, 65, 108, 0.7)' // Voting
+        ];
+        step.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        container.appendChild(step);
+      }
+    }
+
+    // Create dynamic KNN connections between cards
+    function createKNNConnections() {
+      const container = document.querySelector('.container');
+      const cards = document.querySelectorAll('.card');
+      const knnConnections = document.getElementById('knnConnections');
+      
+      if (!knnConnections) return;
+      
+      // Clear existing connections
+      knnConnections.innerHTML = '';
+      
+      if (window.innerWidth > 768) { // Only create connections on larger screens
+        for (let i = 0; i < cards.length - 1; i++) {
+          const card1 = cards[i];
+          const card2 = cards[i + 1];
+          
+          const rect1 = card1.getBoundingClientRect();
+          const rect2 = card2.getBoundingClientRect();
+          
+          const x1 = rect1.left + rect1.width / 2;
+          const y1 = rect1.top + rect1.height;
+          const x2 = rect2.left + rect2.width / 2;
+          const y2 = rect2.top;
+          
+          const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+          const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+          
+          const connection = document.createElement('div');
+          connection.className = 'knn-connection';
+          connection.style.width = `${length}px`;
+          connection.style.left = `${x1}px`;
+          connection.style.top = `${y1}px`;
+          connection.style.transform = `rotate(${angle}deg)`;
+          connection.style.animationDelay = `${i * 0.2}s`;
+          
+          // Color alternating between distance and voting
+          const isDistance = i % 2 === 0;
+          connection.style.background = isDistance 
+            ? 'linear-gradient(to right, var(--color-primary-light), var(--color-accent2))' 
+            : 'linear-gradient(to right, var(--color-secondary), var(--color-accent))';
+          
+          knnConnections.appendChild(connection);
+        }
+      }
+    }
+
+    // Initialize connections and update on resize
+    window.addEventListener('load', () => {
+      createKNNSteps();
+      createKNNConnections();
+    });
+    window.addEventListener('resize', () => {
+      createKNNSteps();
+      createKNNConnections();
+    });
+
+    // Add KNN particles to cards on hover
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        const particleCount = 10;
+        const particles = [];
+        
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'knn-particle';
+          
+          const size = Math.random() * 15 + 5;
+          particle.style.width = `${size}px`;
+          particle.style.height = `${size}px`;
+          
+          const rect = this.getBoundingClientRect();
+          const x = Math.random() * rect.width;
+          const y = Math.random() * rect.height;
+          
+          particle.style.left = `${x}px`;
+          particle.style.top = `${y}px`;
+          particle.style.position = 'absolute';
+          particle.style.borderRadius = '50%';
+          particle.style.opacity = '0.8';
+          particle.style.animation = `knnParticlePulse ${Math.random() * 3 + 2}s ease-in-out infinite`;
+          
+          // Color based on KNN step
+          const isDistance = Math.random() > 0.5;
+          particle.style.backgroundColor = isDistance 
+            ? 'rgba(74, 0, 224, 0.8)' 
+            : 'rgba(255, 65, 108, 0.8)';
+          
+          this.appendChild(particle);
+          particles.push(particle);
+        }
+        
+        setTimeout(() => {
+          particles.forEach(p => p.remove());
+        }, 3000);
+      });
+    });
+
+    // Add animation styles dynamically
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes knnParticlePulse {
+        0% { 
+          transform: translate(0, 0) scale(1); 
+          opacity: 0.8; 
+          box-shadow: 0 0 10px currentColor;
+        }
+        50% { 
+          transform: translate(${Math.random() > 0.5 ? '-' : ''}15px, -20px) scale(1.5); 
+          opacity: 0.4; 
+          box-shadow: 0 0 20px currentColor;
+        }
+        100% { 
+          transform: translate(0, -40px) scale(0); 
+          opacity: 0; 
+          box-shadow: 0 0 5px currentColor;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Animate elements when they come into view
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.card').forEach(card => {
+      observer.observe(card);
+    });
+  </script>
+</body>
+</html>

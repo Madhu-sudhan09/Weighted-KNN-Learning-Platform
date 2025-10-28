@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weighted KNN Algorithm Comparison</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --color-primary: #4a00e0;
+      --color-primary-light: #8e2de2;
+      --color-secondary: #ff416c;
+      --color-accent: #ff4b2b;
+      --color-accent2: #21d4fd;
+      --color-accent3: #b721ff;
+      --color-accent4: #08aeea;
+      --color-accent5: #2af598;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 20px 40px rgba(74, 0, 224, 0.5);
+      --transition-base: all 0.4s cubic-bezier(0.39, 0.575, 0.565, 1);
+      --wknn-color: #aa4b6b;
+      --knn-color: #2E86AB;
+      --svm-color: #8E2DE2;
+      --dt-color: #11998e;
+      --nb-color: #38ef7d;
+      --lr-color: #ED213A;
+      --rf-color: #4A00E0;
+      --mlp-color: #F37335;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Quantum Particle Background */
+    .quantum-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      background: linear-gradient(316deg, 
+        var(--color-primary), 
+        var(--color-secondary), 
+        var(--color-accent), 
+        var(--color-accent2),
+        var(--color-accent3),
+        var(--color-accent4),
+        var(--color-primary-light));
+      background-size: 400% 400%;
+      animation: gradientMove 30s ease infinite;
+      opacity: 0.15;
+      filter: blur(100px);
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* KNN Wave Animation */
+    .knn-waves {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+      opacity: 0.3;
+    }
+
+    .knn-wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(74, 0, 224, 0.3)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+      background-size: 50% 100%;
+      animation: waveMove 25s linear infinite;
+    }
+
+    .knn-wave:nth-child(2) {
+      animation-delay: -5s;
+      animation-duration: 30s;
+      opacity: 0.5;
+      background-size: 40% 80%;
+      bottom: 10%;
+    }
+
+    .knn-wave:nth-child(3) {
+      animation-delay: -2s;
+      animation-duration: 35s;
+      opacity: 0.2;
+      background-size: 60% 120%;
+      bottom: -15%;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Floating Neighbor Dots */
+    .neighbor-dots {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .neighbor-dot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(5px);
+      opacity: 0.7;
+      animation: floatNeighbor 15s infinite ease-in-out;
+    }
+
+    .neighbor-dot--1 {
+      width: 20px;
+      height: 20px;
+      background: var(--color-primary);
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+      animation-duration: 20s;
+    }
+
+    .neighbor-dot--2 {
+      width: 30px;
+      height: 30px;
+      background: var(--color-secondary);
+      bottom: 10%;
+      right: 10%;
+      animation-delay: 3s;
+      animation-duration: 25s;
+    }
+
+    .neighbor-dot--3 {
+      width: 15px;
+      height: 15px;
+      background: var(--color-accent);
+      top: 60%;
+      left: 30%;
+      animation-delay: 7s;
+      animation-duration: 18s;
+    }
+
+    .neighbor-dot--4 {
+      width: 25px;
+      height: 25px;
+      background: var(--color-accent2);
+      top: 30%;
+      right: 20%;
+      animation-delay: 5s;
+      animation-duration: 30s;
+    }
+
+    @keyframes floatNeighbor {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(100px, 150px) scale(1.5); }
+      50% { transform: translate(200px, 0) scale(1); }
+      75% { transform: translate(100px, -150px) scale(0.5); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(74, 0, 224, 0.3);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(74, 0, 224, 0.5);
+      z-index: 10;
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(74, 0, 224, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary-light), var(--color-secondary), var(--color-accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    .battle-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(74, 0, 224, 0.4);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .selection-panel {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .selection-card {
+      flex: 1;
+      min-width: 250px;
+      background: rgba(74, 0, 224, 0.1);
+      border: 1px solid rgba(74, 0, 224, 0.3);
+      border-radius: 15px;
+      padding: 1.5rem;
+      transition: var(--transition-base);
+      border-top: 4px solid var(--color-primary);
+    }
+
+    .selection-card h3 {
+      margin-top: 0;
+      color: var(--color-primary);
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .select-wrapper {
+      margin-top: 1rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 2px solid var(--color-primary);
+      background: rgba(15, 12, 41, 0.8);
+      color: var(--text-light);
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 1rem;
+    }
+
+    .algorithm-cards {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .algorithm-card {
+      flex: 1;
+      min-width: 300px;
+      background: rgba(26, 26, 58, 0.7);
+      border-radius: 15px;
+      padding: 1.5rem;
+      border: 1px solid rgba(74, 0, 224, 0.3);
+      transition: var(--transition-base);
+      border-top: 4px solid var(--wknn-color);
+    }
+
+    .algorithm-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(74, 0, 224, 0.3);
+      border-color: var(--color-primary);
+    }
+
+    .algorithm-card[data-algo="weighted-knn"] {
+      border-top-color: var(--wknn-color);
+    }
+    .algorithm-card[data-algo="knn"] {
+      border-top-color: var(--knn-color);
+    }
+    .algorithm-card[data-algo="svm"] {
+      border-top-color: var(--svm-color);
+    }
+    .algorithm-card[data-algo="decision-tree"] {
+      border-top-color: var(--dt-color);
+    }
+    .algorithm-card[data-algo="naive-bayes"] {
+      border-top-color: var(--nb-color);
+    }
+    .algorithm-card[data-algo="logistic-regression"] {
+      border-top-color: var(--lr-color);
+    }
+    .algorithm-card[data-algo="random-forest"] {
+      border-top-color: var(--rf-color);
+    }
+    .algorithm-card[data-algo="mlp"] {
+      border-top-color: var(--mlp-color);
+    }
+
+    .algorithm-stats {
+      margin: 1rem 0;
+    }
+
+    .stat {
+      margin: 0.5rem 0;
+      padding: 0.5rem;
+      background: rgba(74, 0, 224, 0.1);
+      border-radius: 8px;
+    }
+
+    .stat-label {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .vs-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--color-primary);
+      min-width: 60px;
+    }
+
+    .visualization-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      min-height: 400px;
+    }
+
+    .visualization {
+      flex: 1;
+      min-height: 400px;
+      background: rgba(74, 0, 224, 0.1);
+      border-radius: 15px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(74, 0, 224, 0.3);
+    }
+
+    .visualization-title {
+      text-align: center;
+      padding: 1rem;
+      background: rgba(74, 0, 224, 0.2);
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text-light);
+    }
+
+    .visualization-content {
+      padding: 1rem;
+      height: calc(100% - 50px);
+      overflow-y: auto;
+    }
+
+    .battle-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.85rem 1.75rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 10px 20px rgba(74, 0, 224, 0.5);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(74, 0, 224, 0.7);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .results-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(74, 0, 224, 0.4);
+      box-shadow: var(--card-shadow);
+      display: none;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .metric-card {
+      background: rgba(74, 0, 224, 0.1);
+      padding: 1.5rem;
+      border-radius: 15px;
+      text-align: center;
+      border: 1px solid rgba(74, 0, 224, 0.3);
+    }
+
+    .metric-name {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--color-primary);
+      font-size: 1.1rem;
+    }
+
+    .metric-values {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1rem;
+    }
+
+    .metric-value {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wknn-value {
+      color: var(--wknn-color);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .opponent-value {
+      color: var(--color-secondary);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .value-label {
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      opacity: 0.8;
+    }
+
+    .winner-badge {
+      background: var(--color-secondary);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      display: inline-block;
+    }
+
+    .wknn-winner {
+      background: var(--wknn-color);
+    }
+
+    .tie-badge {
+      background: #666;
+    }
+
+    .pros-cons {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pros-cons-section {
+      flex: 1;
+      min-width: 300px;
+      background: rgba(26, 26, 58, 0.7);
+      border-radius: 15px;
+      padding: 1.5rem;
+      border: 1px solid rgba(74, 0, 224, 0.3);
+      box-shadow: var(--card-shadow);
+    }
+
+    .pros-cons-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pros-list, .cons-list {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .pros-list li, .cons-list li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .pros-list li:before {
+      content: "✓";
+      color: var(--color-accent5);
+      font-weight: bold;
+    }
+
+    .cons-list li:before {
+      content: "✗";
+      color: var(--color-accent);
+      font-weight: bold;
+    }
+
+    .battle-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 12, 41, 0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .battle-animation.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .battle-arena {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+      max-width: 800px;
+      position: relative;
+    }
+
+    .algorithm-fighter {
+      text-align: center;
+      padding: 2rem;
+      border-radius: 15px;
+      width: 200px;
+      transition: all 0.3s ease;
+      transform: scale(0.9);
+      opacity: 0.8;
+    }
+
+    .algorithm-fighter.active {
+      transform: scale(1.1);
+      opacity: 1;
+      box-shadow: 0 0 30px rgba(74, 0, 224, 0.7);
+    }
+
+    .algorithm-fighter.wknn {
+      background: rgba(170, 75, 107, 0.2);
+      border: 2px solid var(--wknn-color);
+    }
+
+    .algorithm-fighter.opponent {
+      background: rgba(255, 65, 108, 0.2);
+      border: 2px solid var(--color-secondary);
+    }
+
+    .fighter-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .fighter-name {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .vs-text {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--color-primary);
+      margin: 0 1rem;
+    }
+
+    .battle-message {
+      margin-top: 2rem;
+      font-size: 1.5rem;
+      text-align: center;
+      min-height: 2rem;
+    }
+
+    .attack-animation {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: var(--color-primary);
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    .winner-display {
+      margin-top: 2rem;
+      font-size: 2rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--wknn-color), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .winner-display.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background-color: var(--wknn-color);
+      top: -10px;
+      z-index: 999;
+      border-radius: 50%;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 768px) {
+      .algorithm-cards, .visualization-container {
+        flex-direction: column;
+      }
+      
+      .vs-circle {
+        margin: 1rem 0;
+        transform: rotate(90deg);
+      }
+      
+      .selection-panel {
+        flex-direction: column;
+      }
+
+      .battle-arena {
+        flex-direction: column;
+        gap: 2rem;
+      }
+
+      .vs-text {
+        transform: rotate(90deg);
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .header h1 {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Elements -->
+  <div class="quantum-bg"></div>
+  <div class="knn-waves">
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+    <div class="knn-wave"></div>
+  </div>
+  <div class="neighbor-dots">
+    <div class="neighbor-dot neighbor-dot--1"></div>
+    <div class="neighbor-dot neighbor-dot--2"></div>
+    <div class="neighbor-dot neighbor-dot--3"></div>
+    <div class="neighbor-dot neighbor-dot--4"></div>
+  </div>
+
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1><i class="fas fa-balance-scale"></i> Weighted KNN Algorithm Battle</h1>
+    <p>Compare Weighted K-Nearest Neighbors with other machine learning algorithms</p>
+  </div>
+
+  <div class="main-container">
+    <div class="battle-container">
+      <div class="selection-panel">
+        <div class="selection-card">
+          <h3><i class="fas fa-robot"></i> Choose Algorithm</h3>
+          <div class="select-wrapper">
+            <select id="opponent-selector">
+              <option value="knn">Standard K-Nearest Neighbors</option>
+              <option value="svm">Support Vector Machine</option>
+              <option value="decision-tree">Decision Tree</option>
+              <option value="naive-bayes">Naive Bayes</option>
+              <option value="logistic-regression">Logistic Regression</option>
+              <option value="random-forest">Random Forest</option>
+              <option value="mlp">Multilayer Perceptron</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="selection-card">
+          <h3><i class="fas fa-database"></i> Choose Dataset</h3>
+          <div class="select-wrapper">
+            <select id="dataset-selector">
+              <option value="clusters">Clustered Dataset</option>
+              <option value="nonlinear">Non-Linear Dataset</option>
+              <option value="imbalanced">Imbalanced Dataset</option>
+              <option value="complex">Complex Dataset</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="algorithm-cards">
+        <div class="algorithm-card" data-algo="weighted-knn">
+          <h3><i class="fas fa-users-cog"></i> Weighted K-Nearest Neighbors</h3>
+          <div class="algorithm-stats">
+            <div class="stat"><span class="stat-label">Type:</span> Instance-based</div>
+            <div class="stat"><span class="stat-label">Training:</span> Lazy (no training)</div>
+            <div class="stat"><span class="stat-label">Prediction:</span> Distance-weighted voting</div>
+            <div class="stat"><span class="stat-label">Strengths:</span> More accurate than KNN, Flexible</div>
+            <div class="stat"><span class="stat-label">Weaknesses:</span> Slower, More parameters</div>
+          </div>
+        </div>
+
+        <div class="vs-circle">VS</div>
+
+        <div class="algorithm-card" id="opponent-card">
+          <h3><i class="fas fa-border-all" id="opponent-icon"></i> <span id="opponent-name">Standard KNN</span></h3>
+          <div class="algorithm-stats" id="opponent-stats">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="visualization-container">
+        <div class="visualization">
+          <div class="visualization-title">Weighted KNN Visualization</div>
+          <div class="visualization-content" id="wknn-visualization">
+            <p style="text-align: center; margin-top: 50px;">Select options and click "Run Battle" to begin</p>
+          </div>
+        </div>
+        <div class="visualization">
+          <div class="visualization-title"><span id="opponent-vis-title">Standard KNN</span> Visualization</div>
+          <div class="visualization-content" id="opponent-visualization">
+            <p style="text-align: center; margin-top: 50px;">Select options and click "Run Battle" to begin</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-controls">
+        <button id="reset-btn"><i class="fas fa-redo"></i> Reset</button>
+        <button id="run-btn"><i class="fas fa-play"></i> Run Battle</button>
+      </div>
+
+      <div class="results-container" id="results-container">
+        <h3><i class="fas fa-trophy"></i> Battle Results</h3>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-name">Accuracy</div>
+            <div class="metric-values">
+              <div class="metric-value">
+                <span class="wknn-value" id="accuracy-wknn">-</span>
+                <span class="value-label">W-KNN</span>
+              </div>
+              <div class="metric-value">
+                <span class="opponent-value" id="accuracy-opp">-</span>
+                <span class="value-label" id="opp-acc-label">Opponent</span>
+              </div>
+            </div>
+            <div class="winner-badge" id="accuracy-winner" style="display: none;"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-name">Training Time</div>
+            <div class="metric-values">
+              <div class="metric-value">
+                <span class="wknn-value" id="train-time-wknn">-</span>
+                <span class="value-label">W-KNN</span>
+              </div>
+              <div class="metric-value">
+                <span class="opponent-value" id="train-time-opp">-</span>
+                <span class="value-label">Opponent</span>
+              </div>
+            </div>
+            <div class="winner-badge" id="train-time-winner" style="display: none;"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-name">Prediction Time</div>
+            <div class="metric-values">
+              <div class="metric-value">
+                <span class="wknn-value" id="pred-time-wknn">-</span>
+                <span class="value-label">W-KNN</span>
+              </div>
+              <div class="metric-value">
+                <span class="opponent-value" id="pred-time-opp">-</span>
+                <span class="value-label">Opponent</span>
+              </div>
+            </div>
+            <div class="winner-badge" id="pred-time-winner" style="display: none;"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-name">Decision Boundary</div>
+            <div class="metric-values">
+              <div class="metric-value">
+                <span class="wknn-value" id="boundary-wknn">-</span>
+                <span class="value-label">W-KNN</span>
+              </div>
+              <div class="metric-value">
+                <span class="opponent-value" id="boundary-opp">-</span>
+                <span class="value-label">Opponent</span>
+              </div>
+            </div>
+            <div class="winner-badge" id="boundary-winner" style="display: none;"></div>
+          </div>
+        </div>
+
+        <div class="pros-cons">
+          <div class="pros-cons-section">
+            <h4 class="pros-cons-title"><i class="fas fa-thumbs-up"></i> Weighted KNN Pros for This Dataset</h4>
+            <ul class="pros-list" id="wknn-pros">
+              <!-- Filled dynamically -->
+            </ul>
+          </div>
+          <div class="pros-cons-section">
+            <h4 class="pros-cons-title"><i class="fas fa-thumbs-down"></i> Weighted KNN Cons for This Dataset</h4>
+            <ul class="cons-list" id="wknn-cons">
+              <!-- Filled dynamically -->
+            </ul>
+          </div>
+          <div class="pros-cons-section">
+            <h4 class="pros-cons-title"><i class="fas fa-thumbs-up"></i> <span id="opponent-name-2">Opponent</span> Pros</h4>
+            <ul class="pros-list" id="opponent-pros">
+              <!-- Filled dynamically -->
+            </ul>
+          </div>
+          <div class="pros-cons-section">
+            <h4 class="pros-cons-title"><i class="fas fa-thumbs-down"></i> <span id="opponent-name-3">Opponent</span> Cons</h4>
+            <ul class="cons-list" id="opponent-cons">
+              <!-- Filled dynamically -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="battle-animation" id="battle-animation">
+    <div class="battle-arena">
+      <div class="algorithm-fighter wknn active" id="wknn-fighter">
+        <div class="fighter-icon"><i class="fas fa-users-cog"></i></div>
+        <div class="fighter-name">Weighted KNN</div>
+        <div class="fighter-stats">Distance Weighted</div>
+      </div>
+      
+      <div class="vs-text">VS</div>
+      
+      <div class="algorithm-fighter opponent" id="opponent-fighter">
+        <div class="fighter-icon" id="opponent-fighter-icon"><i class="fas fa-border-all"></i></div>
+        <div class="fighter-name" id="opponent-fighter-name">Standard KNN</div>
+        <div class="fighter-stats" id="opponent-fighter-stats">Majority Voting</div>
+      </div>
+    </div>
+    
+    <div class="battle-message" id="battle-message"></div>
+    <div class="winner-display" id="winner-display"></div>
+  </div>
+
+  <script>
+    // Battle state
+    let battleState = {
+      opponentAlgorithm: 'knn',
+      dataset: 'clusters',
+      wknnModel: null,
+      opponentModel: null,
+      wknnPredictions: [],
+      opponentPredictions: [],
+      metrics: {
+        accuracy: { wknn: 0, opponent: 0 },
+        trainTime: { wknn: 0, opponent: 0 },
+        predTime: { wknn: 0, opponent: 0 },
+        boundary: { wknn: '', opponent: '' }
+      }
+    };
+
+    // DOM Elements
+    const opponentSelector = document.getElementById('opponent-selector');
+    const datasetSelector = document.getElementById('dataset-selector');
+    const opponentCard = document.getElementById('opponent-card');
+    const opponentName = document.getElementById('opponent-name');
+    const opponentName2 = document.getElementById('opponent-name-2');
+    const opponentName3 = document.getElementById('opponent-name-3');
+    const opponentIcon = document.getElementById('opponent-icon');
+    const opponentStats = document.getElementById('opponent-stats');
+    const opponentVisTitle = document.getElementById('opponent-vis-title');
+    const wknnVisualization = document.getElementById('wknn-visualization');
+    const opponentVisualization = document.getElementById('opponent-visualization');
+    const resetBtn = document.getElementById('reset-btn');
+    const runBtn = document.getElementById('run-btn');
+    const resultsContainer = document.getElementById('results-container');
+    const battleAnimation = document.getElementById('battle-animation');
+    const wknnFighter = document.getElementById('wknn-fighter');
+    const opponentFighter = document.getElementById('opponent-fighter');
+    const opponentFighterIcon = document.getElementById('opponent-fighter-icon');
+    const opponentFighterName = document.getElementById('opponent-fighter-name');
+    const opponentFighterStats = document.getElementById('opponent-fighter-stats');
+    const battleMessage = document.getElementById('battle-message');
+    const winnerDisplay = document.getElementById('winner-display');
+    
+    // Algorithm information
+    const algorithms = {
+      'weighted-knn': {
+        name: 'Weighted K-Nearest Neighbors',
+        icon: 'fas fa-users-cog',
+        stats: {
+          type: 'Instance-based',
+          training: 'Lazy (no training)',
+          prediction: 'Distance-weighted voting',
+          strengths: 'More accurate than KNN, Flexible',
+          weaknesses: 'Slower, More parameters'
+        },
+        pros: {
+          clusters: ['Distance weighting improves accuracy', 'Better with overlapping clusters'],
+          nonlinear: ['Captures complex patterns well', 'Weighting reduces noise impact'],
+          imbalanced: ['Better with imbalanced classes', 'Distance weighting helps rare classes'],
+          complex: ['More flexible than standard KNN', 'Can approximate complex functions']
+        },
+        cons: {
+          clusters: ['Slower than standard KNN', 'Weight function choice critical'],
+          nonlinear: ['Computationally expensive', 'Curse of dimensionality'],
+          imbalanced: ['Feature scaling essential', 'Weight tuning required'],
+          complex: ['Memory intensive', 'Doesn\'t scale well']
+        }
+      },
+      'knn': {
+        name: 'Standard K-Nearest Neighbors',
+        icon: 'fas fa-users',
+        stats: {
+          type: 'Instance-based',
+          training: 'Lazy (no training)',
+          prediction: 'Majority voting',
+          strengths: 'Simple, No assumptions',
+          weaknesses: 'Sensitive to scale, All neighbors equal'
+        },
+        pros: {
+          clusters: ['Simple implementation', 'Works well with distinct clusters'],
+          nonlinear: ['No assumptions about data', 'Easy to understand'],
+          imbalanced: ['No training required', 'Fast for small datasets'],
+          complex: ['No model assumptions', 'Can capture local patterns']
+        },
+        cons: {
+          clusters: ['All neighbors treated equally', 'Sensitive to irrelevant features'],
+          nonlinear: ['May need large k value', 'Boundaries can be rough'],
+          imbalanced: ['Biased toward majority class', 'Poor with rare classes'],
+          complex: ['Computationally expensive', 'Curse of dimensionality issues']
+        }
+      },
+      'svm': {
+        name: 'Support Vector Machine',
+        icon: 'fas fa-border-all',
+        stats: {
+          type: 'Kernel-based',
+          training: 'Eager',
+          prediction: 'Margin-based',
+          strengths: 'Effective in high dimensions, Versatile kernels',
+          weaknesses: 'Doesn\'t scale well, Needs tuning'
+        },
+        pros: {
+          clusters: ['Good with well-separated clusters', 'Robust to overfitting'],
+          nonlinear: ['Flexible with kernel trick', 'Effective in high dimensions'],
+          imbalanced: ['Can handle class imbalance with class weights', 'Maximum margin helps generalization'],
+          complex: ['Can handle complex boundaries', 'Versatile with kernel choice']
+        },
+        cons: {
+          clusters: ['Struggles with overlapping clusters', 'Kernel choice is critical'],
+          nonlinear: ['Slow training on large datasets', 'Memory intensive'],
+          imbalanced: ['Sensitive to parameter tuning', 'Doesn\'t perform well with many features'],
+          complex: ['Difficult to interpret', 'Requires careful parameter tuning']
+        }
+      },
+      'decision-tree': {
+        name: 'Decision Tree',
+        icon: 'fas fa-project-diagram',
+        stats: {
+          type: 'Tree-based',
+          training: 'Eager',
+          prediction: 'Rule-based',
+          strengths: 'Interpretable, Handles non-linear data',
+          weaknesses: 'Prone to overfitting'
+        },
+        pros: {
+          clusters: ['Works well with clustered data', 'Handles categorical features'],
+          nonlinear: ['Handles non-linear relationships', 'No need for feature scaling'],
+          imbalanced: ['Can handle class imbalance', 'Easy to interpret'],
+          complex: ['Can capture complex patterns', 'Robust to outliers']
+        },
+        cons: {
+          clusters: ['Struggles with smooth boundaries', 'Axis-aligned splits may not fit clusters well'],
+          nonlinear: ['Can overfit easily', 'Unstable with small variations'],
+          imbalanced: ['Biased toward majority class', 'Requires pruning'],
+          complex: ['Tends to overfit', 'Less accurate than ensemble methods']
+        }
+      },
+      'naive-bayes': {
+        name: 'Naive Bayes',
+        icon: 'fas fa-chart-pie',
+        stats: {
+          type: 'Probabilistic',
+          training: 'Eager',
+          prediction: 'Bayesian',
+          strengths: 'Fast training, Works with little data',
+          weaknesses: 'Feature independence assumption'
+        },
+        pros: {
+          clusters: ['Natural fit for probabilistic clusters', 'Fast prediction'],
+          nonlinear: ['Handles non-linear relationships', 'Works with categorical data'],
+          imbalanced: ['Works well with class imbalance', 'Probabilistic predictions'],
+          complex: ['Scales well to high dimensions', 'Robust to irrelevant features']
+        },
+        cons: {
+          clusters: ['Struggles with continuous values', 'Cluster shapes constrained'],
+          nonlinear: ['May miscalculate probabilities', 'Feature correlations ignored'],
+          imbalanced: ['Assumption of feature independence often false', 'Can be outperformed by discriminative models'],
+          complex: ['Too simple for complex patterns', 'Probability estimates can be poor']
+        }
+      },
+      'logistic-regression': {
+        name: 'Logistic Regression',
+        icon: 'fas fa-chart-line',
+        stats: {
+          type: 'Linear',
+          training: 'Eager',
+          prediction: 'Probability-based',
+          strengths: 'Fast, Probabilistic outputs',
+          weaknesses: 'Linear decision boundary'
+        },
+        pros: {
+          clusters: ['Good for probabilistic classification', 'Less prone to overfitting'],
+          nonlinear: ['Fast training', 'Works well as baseline'],
+          imbalanced: ['Can handle class imbalance with class weights', 'Provides probabilities'],
+          complex: ['Stable and reliable', 'Good for linear relationships']
+        },
+        cons: {
+          clusters: ['Struggles with non-linear clusters', 'Requires feature engineering'],
+          nonlinear: ['Cannot capture non-linear patterns', 'Poor fit for complex data'],
+          imbalanced: ['Linear decision boundary limits effectiveness', 'Requires careful regularization'],
+          complex: ['Too simple for complex patterns', 'Poor performance on non-linear data']
+        }
+      },
+      'random-forest': {
+        name: 'Random Forest',
+        icon: 'fas fa-tree',
+        stats: {
+          type: 'Ensemble',
+          training: 'Eager',
+          prediction: 'Voting-based',
+          strengths: 'Robust, Handles non-linear data',
+          weaknesses: 'Less interpretable, Slower prediction'
+        },
+        pros: {
+          clusters: ['Works well with clustered data', 'Handles mixed features'],
+          nonlinear: ['Excellent for non-linear data', 'Reduces overfitting'],
+          imbalanced: ['Can handle class imbalance', 'Feature importance available'],
+          complex: ['Powerful for complex patterns', 'Reduces variance through averaging']
+        },
+        cons: {
+          clusters: ['May overfit with noisy data', 'More parameters to tune'],
+          nonlinear: ['More computational resources', 'Harder to interpret'],
+          imbalanced: ['Can still be biased toward majority class', 'Memory intensive'],
+          complex: ['Can be slow on large datasets', 'Requires more memory than single trees']
+        }
+      },
+      'mlp': {
+        name: 'Multilayer Perceptron',
+        icon: 'fas fa-network-wired',
+        stats: {
+          type: 'Neural Network',
+          training: 'Eager',
+          prediction: 'Non-linear',
+          strengths: 'Universal approximator, Feature learning',
+          weaknesses: 'Black box, Needs tuning'
+        },
+        pros: {
+          clusters: ['Learns complex cluster boundaries', 'Handles mixed data types'],
+          nonlinear: ['Powerful non-linear modeling', 'Automatic feature extraction'],
+          imbalanced: ['Can handle class imbalance with class weights', 'Flexible architecture'],
+          complex: ['Approximates any function', 'State-of-the-art performance']
+        },
+        cons: {
+          clusters: ['Requires careful architecture design', 'Black box model'],
+          nonlinear: ['Can overfit easily', 'Training computationally expensive'],
+          imbalanced: ['Sensitive to initialization', 'Requires large amounts of data'],
+          complex: ['Difficult to interpret', 'Extensive tuning needed']
+        }
+      }
+    };
+
+    // Dataset information
+    const datasets = {
+      'clusters': {
+        name: 'Clustered Dataset',
+        description: 'Data points form distinct clusters with some overlap',
+        wknnPros: ['Distance weighting improves accuracy', 'Better with overlapping clusters'],
+        wknnCons: ['Slower than standard KNN', 'Weight function choice critical']
+      },
+      'nonlinear': {
+        name: 'Non-Linear Dataset',
+        description: 'Data with complex, non-linear decision boundary',
+        wknnPros: ['Captures complex patterns well', 'Weighting reduces noise impact'],
+        wknnCons: ['Computationally expensive', 'Curse of dimensionality']
+      },
+      'imbalanced': {
+        name: 'Imbalanced Dataset',
+        description: 'One class has significantly fewer examples than others',
+        wknnPros: ['Better with imbalanced classes', 'Distance weighting helps rare classes'],
+        wknnCons: ['Feature scaling essential', 'Weight tuning required']
+      },
+      'complex': {
+        name: 'Complex Dataset',
+        description: 'Data with intricate, non-linear patterns and noise',
+        wknnPros: ['More flexible than standard KNN', 'Can approximate complex functions'],
+        wknnCons: ['Memory intensive', 'Doesn\'t scale well']
+      }
+    };
+
+    // Initialize the battle
+    function initBattle() {
+      battleState.opponentAlgorithm = opponentSelector.value;
+      battleState.dataset = datasetSelector.value;
+      updateOpponentCard();
+      resetVisualizations();
+    }
+
+    // Update opponent card based on selection
+    function updateOpponentCard() {
+      const algo = algorithms[battleState.opponentAlgorithm];
+      opponentName.textContent = algo.name;
+      opponentName2.textContent = algo.name;
+      opponentName3.textContent = algo.name;
+      opponentIcon.className = algo.icon;
+      opponentVisTitle.textContent = `${algo.name} Visualization`;
+      
+      // Set the data-algo attribute for styling
+      opponentCard.setAttribute('data-algo', battleState.opponentAlgorithm);
+      
+      opponentStats.innerHTML = `
+        <div class="stat"><span class="stat-label">Type:</span> ${algo.stats.type}</div>
+        <div class="stat"><span class="stat-label">Training:</span> ${algo.stats.training}</div>
+        <div class="stat"><span class="stat-label">Prediction:</span> ${algo.stats.prediction}</div>
+        <div class="stat"><span class="stat-label">Strengths:</span> ${algo.stats.strengths}</div>
+        <div class="stat"><span class="stat-label">Weaknesses:</span> ${algo.stats.weaknesses}</div>
+      `;
+      
+      // Update fighter info
+      opponentFighterIcon.className = algo.icon;
+      opponentFighterName.textContent = algo.name;
+      opponentFighterStats.textContent = algo.stats.prediction;
+    }
+
+    // Reset visualizations
+    function resetVisualizations() {
+      wknnVisualization.innerHTML = '<p style="text-align: center; margin-top: 50px;">Select options and click "Run Battle" to begin</p>';
+      opponentVisualization.innerHTML = '<p style="text-align: center; margin-top: 50px;">Select options and click "Run Battle" to begin</p>';
+      resultsContainer.style.display = 'none';
+    }
+
+    // Show battle animation
+    async function showBattleAnimation() {
+      battleAnimation.classList.add('active');
+      
+      // Reset fighters
+      wknnFighter.classList.add('active');
+      opponentFighter.classList.remove('active');
+      winnerDisplay.classList.remove('show');
+      winnerDisplay.textContent = '';
+      
+      // Battle sequence
+      await delay(1000);
+      
+      // WKNN attack
+      battleMessage.textContent = "Weighted KNN is calculating distance-weighted neighbors...";
+      wknnFighter.classList.add('active');
+      opponentFighter.classList.remove('active');
+      await createAttackAnimation(wknnFighter, opponentFighter, 'var(--wknn-color)');
+      await delay(1000);
+      
+      // Opponent attack
+      battleMessage.textContent = `${algorithms[battleState.opponentAlgorithm].name} is preparing counter...`;
+      wknnFighter.classList.remove('active');
+      opponentFighter.classList.add('active');
+      await createAttackAnimation(opponentFighter, wknnFighter, 'var(--color-secondary)');
+      await delay(1000);
+      
+      // Second round
+      battleMessage.textContent = "Weighted KNN is adjusting distance weights...";
+      wknnFighter.classList.add('active');
+      opponentFighter.classList.remove('active');
+      await createAttackAnimation(wknnFighter, opponentFighter, 'var(--wknn-color)');
+      await delay(1000);
+      
+      // Opponent special move
+      battleMessage.textContent = `${algorithms[battleState.opponentAlgorithm].name} is using its special ability...`;
+      wknnFighter.classList.remove('active');
+      opponentFighter.classList.add('active');
+      await createAttackAnimation(opponentFighter, wknnFighter, 'var(--color-secondary)');
+      await delay(1000);
+      
+      // Final clash
+      battleMessage.textContent = "Algorithms are comparing results...";
+      wknnFighter.classList.add('active');
+      opponentFighter.classList.add('active');
+      await createClashAnimation();
+      await delay(1500);
+      
+      // Determine winner
+      const wknnWins = battleState.metrics.accuracy.wknn > battleState.metrics.accuracy.opponent;
+      const isTie = battleState.metrics.accuracy.wknn === battleState.metrics.accuracy.opponent;
+      
+      if (isTie) {
+        winnerDisplay.textContent = "It's a Tie!";
+      } else if (wknnWins) {
+        winnerDisplay.textContent = "Weighted KNN Wins!";
+        createConfetti();
+      } else {
+        winnerDisplay.textContent = `${algorithms[battleState.opponentAlgorithm].name} Wins!`;
+      }
+      
+      winnerDisplay.classList.add('show');
+      battleMessage.textContent = "";
+      
+      await delay(3000);
+      battleAnimation.classList.remove('active');
+    }
+
+    // Create attack animation
+    async function createAttackAnimation(fromElement, toElement, color) {
+      const fromRect = fromElement.getBoundingClientRect();
+      const toRect = toElement.getBoundingClientRect();
+      
+      const attack = document.createElement('div');
+      attack.className = 'attack-animation';
+      attack.style.backgroundColor = color;
+      attack.style.left = `${fromRect.left + fromRect.width/2 - 25}px`;
+      attack.style.top = `${fromRect.top + fromRect.height/2 - 25}px`;
+      document.body.appendChild(attack);
+      
+      // Animate
+      const animation = attack.animate([
+        { 
+          left: `${fromRect.left + fromRect.width/2 - 25}px`,
+          top: `${fromRect.top + fromRect.height/2 - 25}px`,
+          opacity: 1,
+          transform: 'scale(1)'
+        },
+        { 
+          left: `${toRect.left + toRect.width/2 - 25}px`,
+          top: `${toRect.top + toRect.height/2 - 25}px`,
+          opacity: 0,
+          transform: 'scale(0.5)'
+        }
+      ], {
+        duration: 800,
+        easing: 'cubic-bezier(0.5, 0, 0.5, 1)'
+      });
+      
+      await animation.finished;
+      attack.remove();
+    }
+
+    // Create clash animation
+    async function createClashAnimation() {
+      const clashCenter = document.createElement('div');
+      clashCenter.className = 'attack-animation';
+      clashCenter.style.left = '50%';
+      clashCenter.style.top = '50%';
+      clashCenter.style.transform = 'translate(-50%, -50%)';
+      clashCenter.style.width = '100px';
+      clashCenter.style.height = '100px';
+      clashCenter.style.background = 'radial-gradient(circle, var(--wknn-color), var(--color-secondary))';
+      document.body.appendChild(clashCenter);
+      
+      // Animate
+      const animation = clashCenter.animate([
+        { transform: 'translate(-50%, -50%) scale(0)', opacity: 0 },
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+        { transform: 'translate(-50%, -50%) scale(0)', opacity: 0 }
+      ], {
+        duration: 1500,
+        easing: 'cubic-bezier(0.5, 0, 0.5, 1)'
+      });
+      
+      await animation.finished;
+      clashCenter.remove();
+    }
+
+    // Run the battle
+    async function runBattle() {
+      // Reset first
+      resetVisualizations();
+      
+      // Show loading state
+      wknnVisualization.innerHTML = `
+        <div style="text-align: center; margin-top: 50px;">
+          <div class="loader" style="border: 4px solid #f3f3f3; border-top: 4px solid var(--wknn-color); border-radius: 50%; width: 40px; height: 40px; margin: 0 auto 1rem; animation: spin 1s linear infinite;"></div>
+          <p>Running Weighted KNN on ${datasets[battleState.dataset].name}...</p>
+        </div>
+      `;
+      
+      opponentVisualization.innerHTML = `
+        <div style="text-align: center; margin-top: 50px;">
+          <div class="loader" style="border: 4px solid #f3f3f3; border-top: 4px solid var(--color-secondary); border-radius: 50%; width: 40px; height: 40px; margin: 0 auto 1rem; animation: spin 1s linear infinite;"></div>
+          <p>Running ${algorithms[battleState.opponentAlgorithm].name} on ${datasets[battleState.dataset].name}...</p>
+        </div>
+      `;
+      
+      // Disable buttons during battle
+      runBtn.disabled = true;
+      opponentSelector.disabled = true;
+      datasetSelector.disabled = true;
+      
+      // Simulate processing delay
+      await delay(2000);
+      
+      // Calculate metrics
+      calculateMetrics();
+      
+      // Show visualizations
+      showVisualizations();
+      
+      // Show battle animation
+      await showBattleAnimation();
+      
+      // Show results
+      showResults();
+      
+      // Re-enable controls
+      runBtn.disabled = false;
+      opponentSelector.disabled = false;
+      datasetSelector.disabled = false;
+    }
+
+    // Show visualizations (simulated)
+    function showVisualizations() {
+      const dataset = datasets[battleState.dataset];
+      const algo = algorithms[battleState.opponentAlgorithm];
+      
+      // WKNN visualization
+      wknnVisualization.innerHTML = `
+        <div style="padding: 1rem;">
+          <h4 style="margin-top: 0; color: var(--wknn-color);">Weighted KNN on ${dataset.name}</h4>
+          <p>${dataset.description}</p>
+          <div style="background: rgba(15, 12, 41, 0.8); height: 200px; border-radius: 8px; margin: 1rem 0; display: flex; align-items: center; justify-content: center;">
+            <p style="color: var(--text-lighter);">Weighted KNN Decision Boundary Visualization</p>
+          </div>
+          <p><strong>How Weighted KNN performs:</strong></p>
+          <ul>
+            <li>Uses distance-weighted voting for classification</li>
+            <li>Closer neighbors have more influence than distant ones</li>
+            <li>${battleState.metrics.boundary.wknn} decision boundary</li>
+          </ul>
+        </div>
+      `;
+      
+      // Opponent visualization
+      opponentVisualization.innerHTML = `
+        <div style="padding: 1rem;">
+          <h4 style="margin-top: 0; color: var(--color-secondary);">${algo.name} on ${dataset.name}</h4>
+          <p>${dataset.description}</p>
+          <div style="background: rgba(15, 12, 41, 0.8); height: 200px; border-radius: 8px; margin: 1rem 0; display: flex; align-items: center; justify-content: center;">
+            <p style="color: var(--text-lighter);">${algo.name} Decision Boundary Visualization</p>
+          </div>
+          <p><strong>How ${algo.name} performs:</strong></p>
+          <ul>
+            <li>${algo.stats.prediction} approach</li>
+            <li>${algo.stats.training.toLowerCase()} learning algorithm</li>
+            <li>${battleState.metrics.boundary.opponent} decision boundary</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    // Calculate performance metrics
+    function calculateMetrics() {
+      const dataset = battleState.dataset;
+      const algo = battleState.opponentAlgorithm;
+      
+      // Base values depending on dataset and algorithm combination
+      let baseAccuracy = 0.7;
+      let baseTrainTime = 100;
+      let basePredTime = 5;
+      
+      // Adjust based on dataset complexity
+      if (dataset === 'complex') {
+        baseAccuracy -= 0.1;
+        baseTrainTime += 50;
+      } else if (dataset === 'clusters') {
+        baseAccuracy += 0.1;
+        baseTrainTime -= 20;
+      } else if (dataset === 'imbalanced') {
+        baseAccuracy -= 0.05;
+        baseTrainTime += 30;
+      }
+      
+      // Weighted KNN-specific adjustments
+      baseAccuracy += (dataset === 'clusters' ? 0.15 : 0);
+      baseAccuracy += (dataset === 'imbalanced' ? 0.1 : 0);
+      basePredTime += 3;
+      
+      // Opponent algorithm adjustments
+      switch(algo) {
+        case 'knn':
+          baseAccuracy -= 0.05;
+          basePredTime -= 1;
+          break;
+        case 'svm':
+          baseAccuracy += 0.1;
+          baseTrainTime += 100;
+          break;
+        case 'decision-tree':
+          baseAccuracy += 0.05;
+          baseTrainTime += 20;
+          break;
+        case 'naive-bayes':
+          baseAccuracy += (dataset === 'clusters' ? 0.1 : 0);
+          baseTrainTime -= 40;
+          basePredTime -= 2;
+          break;
+        case 'logistic-regression':
+          baseTrainTime -= 30;
+          if (dataset !== 'linear') baseAccuracy -= 0.1;
+          break;
+        case 'random-forest':
+          baseAccuracy += 0.15;
+          baseTrainTime += 80;
+          break;
+        case 'mlp':
+          baseAccuracy += 0.2;
+          baseTrainTime += 300;
+          break;
+      }
+      
+      // Set metrics with some randomness
+      battleState.metrics.accuracy.wknn = Math.min(0.95, baseAccuracy + Math.random() * 0.1 - 0.05);
+      battleState.metrics.accuracy.opponent = Math.min(0.95, baseAccuracy + Math.random() * 0.1 - 0.05);
+      
+      battleState.metrics.trainTime.wknn = Math.max(10, baseTrainTime + Math.random() * 40 - 20);
+      battleState.metrics.trainTime.opponent = Math.max(10, baseTrainTime * 0.8 + Math.random() * 40 - 20);
+      
+      battleState.metrics.predTime.wknn = basePredTime + Math.random() * 3;
+      battleState.metrics.predTime.opponent = Math.max(1, basePredTime * 0.5 + Math.random() * 2);
+      
+      // Boundary complexity descriptions
+      battleState.metrics.boundary.wknn = dataset === 'nonlinear' ? "Flexible" : "Distance-weighted";
+      
+      switch(algo) {
+        case 'knn':
+          battleState.metrics.boundary.opponent = dataset === 'nonlinear' ? "Flexible" : "Distance-based";
+          break;
+        case 'svm':
+          battleState.metrics.boundary.opponent = dataset === 'nonlinear' ? "Non-linear (kernel)" : "Linear";
+          break;
+        case 'decision-tree':
+          battleState.metrics.boundary.opponent = "Axis-aligned";
+          break;
+        case 'naive-bayes':
+          battleState.metrics.boundary.opponent = "Probabilistic";
+          break;
+        case 'logistic-regression':
+          battleState.metrics.boundary.opponent = "Linear";
+          break;
+        case 'random-forest':
+          battleState.metrics.boundary.opponent = "Complex";
+          break;
+        case 'mlp':
+          battleState.metrics.boundary.opponent = "Non-linear";
+          break;
+      }
+    }
+
+    // Show the results
+    function showResults() {
+      resultsContainer.style.display = 'block';
+      const dataset = datasets[battleState.dataset];
+      const algo = algorithms[battleState.opponentAlgorithm];
+      
+      // Display metrics
+      document.getElementById('accuracy-wknn').textContent = (battleState.metrics.accuracy.wknn * 100).toFixed(1) + '%';
+      document.getElementById('accuracy-opp').textContent = (battleState.metrics.accuracy.opponent * 100).toFixed(1) + '%';
+      
+      document.getElementById('train-time-wknn').textContent = battleState.metrics.trainTime.wknn.toFixed(2) + 'ms';
+      document.getElementById('train-time-opp').textContent = battleState.metrics.trainTime.opponent.toFixed(2) + 'ms';
+      
+      document.getElementById('pred-time-wknn').textContent = battleState.metrics.predTime.wknn.toFixed(2) + 'ms';
+      document.getElementById('pred-time-opp').textContent = battleState.metrics.predTime.opponent.toFixed(2) + 'ms';
+      
+      document.getElementById('boundary-wknn').textContent = battleState.metrics.boundary.wknn;
+      document.getElementById('boundary-opp').textContent = battleState.metrics.boundary.opponent;
+      
+      // Determine winners
+      determineWinner('accuracy', battleState.metrics.accuracy.wknn, battleState.metrics.accuracy.opponent);
+      determineWinner('train-time', battleState.metrics.trainTime.wknn, battleState.metrics.trainTime.opponent, true);
+      determineWinner('pred-time', battleState.metrics.predTime.wknn, battleState.metrics.predTime.opponent, true);
+      determineWinner('boundary', 0, 0); // Special case for boundary
+      
+      // Update pros and cons
+      updateProsCons();
+    }
+
+    // Determine winner for a metric
+    function determineWinner(metric, wknnValue, oppValue, lowerIsBetter = false) {
+      const winnerEl = document.getElementById(`${metric}-winner`);
+      
+      if (metric === 'boundary') {
+        // Special handling for boundary complexity
+        winnerEl.textContent = "Depends on data";
+        winnerEl.className = "winner-badge tie-badge";
+        winnerEl.style.display = 'block';
+        return;
+      }
+      
+      if ((!lowerIsBetter && wknnValue > oppValue) || (lowerIsBetter && wknnValue < oppValue)) {
+        winnerEl.textContent = "W-KNN Wins!";
+        winnerEl.className = "winner-badge wknn-winner";
+        winnerEl.style.display = 'block';
+      } else if (wknnValue === oppValue) {
+        winnerEl.textContent = "Tie";
+        winnerEl.className = "winner-badge tie-badge";
+        winnerEl.style.display = 'block';
+      } else {
+        winnerEl.textContent = `${algorithms[battleState.opponentAlgorithm].name} Wins!`;
+        winnerEl.className = "winner-badge";
+        winnerEl.style.display = 'block';
+      }
+    }
+
+    // Update pros and cons lists
+    function updateProsCons() {
+      const dataset = battleState.dataset;
+      const algo = algorithms[battleState.opponentAlgorithm];
+      
+      // WKNN pros and cons for this dataset
+      const wknnProsList = document.getElementById('wknn-pros');
+      wknnProsList.innerHTML = datasets[dataset].wknnPros.map(pro => `<li>${pro}</li>`).join('');
+      
+      const wknnConsList = document.getElementById('wknn-cons');
+      wknnConsList.innerHTML = datasets[dataset].wknnCons.map(con => `<li>${con}</li>`).join('');
+      
+      // Opponent pros and cons for this dataset
+      const oppProsList = document.getElementById('opponent-pros');
+      oppProsList.innerHTML = algo.pros[dataset].map(pro => `<li>${pro}</li>`).join('');
+      
+      const oppConsList = document.getElementById('opponent-cons');
+      oppConsList.innerHTML = algo.cons[dataset].map(con => `<li>${con}</li>`).join('');
+    }
+
+    // Create confetti effect
+    function createConfetti() {
+      const colors = ['#aa4b6b', '#4a00e0', '#ff416c', '#21d4fd', '#2af598'];
+      
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        
+        // Random properties
+        const size = Math.random() * 12 + 6;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const left = Math.random() * window.innerWidth;
+        const animationDuration = Math.random() * 3 + 2;
+        
+        // Apply styles
+        confetti.style.width = `${size}px`;
+        confetti.style.height = `${size}px`;
+        confetti.style.left = `${left}px`;
+        confetti.style.backgroundColor = color;
+        confetti.style.borderRadius = '50%';
+        
+        document.body.appendChild(confetti);
+        
+        // Animate
+        confetti.animate([
+          { top: '-10px', transform: 'rotate(0deg)', opacity: 1 },
+          { top: window.innerHeight + 'px', transform: 'rotate(360deg)', opacity: 0 }
+        ], {
+          duration: animationDuration * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.9, 1)'
+        });
+        
+        // Remove after animation
+        setTimeout(() => {
+          confetti.remove();
+        }, animationDuration * 1000);
+      }
+    }
+
+    // Utility function for delays
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Reset the battle
+    function resetBattle() {
+      resetVisualizations();
+      runBtn.disabled = false;
+    }
+
+    // Event listeners
+    opponentSelector.addEventListener('change', initBattle);
+    datasetSelector.addEventListener('change', initBattle);
+    resetBtn.addEventListener('click', resetBattle);
+    runBtn.addEventListener('click', runBattle);
+
+    // Initialize
+    initBattle();
+  </script>
+</body>
+</html>
